@@ -4,68 +4,92 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lipid Therapy Quick Reference</title>
-<meta name="claude:search" content="A quick reference and calculator for starting cholesterol-lowering therapy under the 2026 ACC/AHA dyslipidemia guideline. Enter age, conditions, lipids, a PREVENT-ASCVD risk you already calculated and optional CAC, and it shows whether a statin is indicated, the intensity, goals, the rule that applied, a rough path to goal and a copyable summary. Also holds the decision algorithm, goals and statin intensity tables, risk enhancers and when to order Lp(a), apoB, hsCRP and CAC. Red guideline-style boxes with class-of-recommendation colors.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<meta name="claude:search" content="A quick reference and calculator for starting cholesterol-lowering therapy under the 2026 ACC/AHA dyslipidemia guideline, with a built-in PREVENT-ASCVD risk calculator. Enter age, conditions, lipids, blood pressure and eGFR, and it shows whether a statin is indicated, the intensity, goals, the rule that applied and a rough path to goal. Also holds the algorithm, goals and statin tables, risk enhancers and when to order labs. Navy and gold clinical style.">
 <style>
-/* VOICE work: a clinical pocket card, exact and quiet
-   IDEA the guideline's own red recommendation boxes with COR colour chips, cut down to a laminated card
+/* VOICE work: a clinical pocket card, exact and quiet, in the residency's house style
+   IDEA the guideline's recommendation boxes with COR chips, set like the VCMC evaluation site
    PICTURE the live result: verdict, goal figures large, a PREVENT risk ruler with the patient's marker
-   COLOUR white ground, near-black ink, guideline red #b31b1b, COR green/yellow/orange/red as working colours
-   TYPE Roboto Condensed 700 for heads and figures, Roboto for text
-   LAYOUT red title band with section links; inputs left, sticky result right; stacks to result-bar, inputs, result on phone */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111417);--ink:light-dark(#16191f,#e9ecef);--mute:light-dark(#5a6370,#a3acb7);--line:light-dark(#d9dde2,#2c323a);--panel:light-dark(#f4f5f7,#1a1e23);--red:#b31b1b;--redink:light-dark(#b31b1b,#ff7b72);--c1:light-dark(#2f8f4e,#4cbf6e);--c2a:light-dark(#e0b21b,#e9c445);--c2b:light-dark(#e07a2a,#f0954b);--c3:light-dark(#cf3d3d,#ef6a6a);--cg:light-dark(#7b8490,#8a939e)}
+   COLOUR white ground, navy #1A2744 ink, gold #B8901E accent, soft #F8F9FB panels; COR green/gold/orange/red as working colours
+   TYPE Helvetica Neue: light 300 titles with bold keywords, small tracked capitals for labels, 700 figures
+   LAYOUT white sticky header with wordmark and section links; inputs left, sticky result right; stacks to result-bar, inputs, result on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1626);--ink:light-dark(#1a2744,#e6eaf2);--mute:light-dark(#4a5568,#a9b4c6);--faint:light-dark(#8896a8,#7d8aa0);--line:light-dark(#e2e6ed,#27324a);--panel:light-dark(#f8f9fb,#151e31);--gold:light-dark(#b8901e,#d4a820);--goldpale:light-dark(#fbf6e9,#2a2414);--teal:light-dark(#1a5c8a,#6fb0e0);--c1:light-dark(#15803d,#3fbf6f);--c2a:light-dark(#d4a820,#e0b93a);--c2b:light-dark(#c05621,#ec8a4f);--c3:light-dark(#b91c1c,#ef6a6a);--cg:light-dark(#6b7280,#8a93a3);--shadow:0 1px 4px rgba(26,39,68,.08)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:64px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.fig-n{font-family:"Roboto Condensed",Roboto,sans-serif;letter-spacing:-.01em}
-h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
-h2{font-size:30px;line-height:1.1;margin:0 0 6px}
-h3{font-size:19px;margin:0 0 6px}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2{font-weight:300;letter-spacing:-.01em;text-wrap:balance}
+h1 strong,h2 strong{font-weight:700}
+h1{font-size:clamp(30px,4vw,40px);line-height:1.15;margin:0 0 12px}
+h2{font-size:30px;line-height:1.15;margin:0 0 8px}
+h3{font-size:17px;font-weight:700;margin:0 0 6px}
 p{margin:0 0 10px}
-a{color:var(--redink)}
-.band{padding:clamp(24px,3.5vw,48px) max(4vw,16px)}
+a{color:var(--teal)}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-header.top{background:var(--red);color:#fff;padding:22px max(4vw,16px) 0}
-header.top p{color:#fde8e8;max-width:72ch;font-size:15px}
-nav.sec{display:flex;gap:4px;overflow-x:auto;margin-top:14px}
-nav.sec a{flex:none;color:#fff;text-decoration:none;padding:10px 14px;font-weight:500;border-radius:8px 8px 0 0}
-nav.sec a:hover,nav.sec a:focus-visible{background:rgba(255,255,255,.16);outline:none}
+.eyebrow,legend,label.f span,.gt span,thead th,.res h3,.col .k,.howto summary{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.eyebrow{color:var(--faint);margin:0 0 10px}
+.rule{width:36px;height:2px;background:var(--gold);margin:16px 0 0}
+/* header */
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(4vw,16px)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.mark{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);flex:none}
+.mark i{width:34px;height:34px;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-weight:700;font-size:13px;line-height:1;font-style:normal;letter-spacing:.04em}
+.mark span{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1.35}
+nav.sec{display:flex;overflow-x:auto;scrollbar-width:none}
+nav.sec a{flex:none;color:var(--mute);text-decoration:none;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:0 14px;min-height:64px;display:flex;align-items:center;border-bottom:2px solid transparent}
+nav.sec a:hover,nav.sec a:focus-visible{color:var(--ink);border-bottom-color:var(--ink);outline:none}
+.intro{border-bottom:1px solid var(--line)}
+.intro p{color:var(--mute);max-width:74ch;font-size:15.5px}
 .lede{color:var(--mute);max-width:75ch}
 /* calculator */
 .calc{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
-.presets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
-.chip{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 13px;cursor:pointer;min-height:40px}
+.howto{border:1px solid var(--line);background:var(--bg);margin:0 0 18px;padding:0}
+.howto summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:13px 16px;min-height:44px;color:var(--ink)}
+.howto summary::-webkit-details-marker{display:none}
+.howto summary::before{content:"+";width:18px;height:18px;border:1px solid var(--ink);display:grid;place-items:center;font-size:14px;line-height:1;letter-spacing:0}
+.howto[open] summary::before{content:"−"}
+.howto .in{padding:2px 16px 14px;border-top:1px solid var(--line)}
+.howto ol{margin:12px 0 14px;padding-left:20px;font-size:15px;color:var(--mute)}.howto li{margin-bottom:4px}.howto li b{color:var(--ink)}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:2px;padding:8px 13px;cursor:pointer;min-height:40px}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-fieldset{border:1px solid var(--line);border-radius:10px;margin:0 0 14px;padding:12px 14px 6px;background:var(--panel)}
-legend{font-family:"Roboto Condensed",sans-serif;font-weight:700;font-size:17px;padding:0 6px}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px;margin-bottom:10px}
-label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
-label.f span b{color:var(--ink);font-weight:500}
-input[type=number],select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:9px 10px;min-height:44px;width:100%}
-input:focus-visible,select:focus-visible,.chip:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--red) 55%,transparent);outline-offset:1px}
+fieldset{border:1px solid var(--line);margin:0 0 14px;padding:14px 16px 8px;background:var(--panel)}
+legend{color:var(--ink);padding:0 8px;background:var(--bg);border:1px solid var(--line)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 14px;margin-bottom:12px}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--faint)}
+label.f span{font-size:10.5px}label.f span b{color:var(--ink)}
+input[type=number],select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:0;padding:9px 11px;min-height:44px;width:100%}
+input[type=number]:focus,select:focus{border-color:var(--ink)}
+input:focus-visible,select:focus-visible,.chip:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 35%,transparent);outline-offset:1px}
 .cks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px 14px;margin-bottom:10px}
 label.ck{display:flex;gap:9px;align-items:flex-start;font-size:15px;padding:7px 0;cursor:pointer}
-label.ck input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--red)}
-.sub{border-left:3px solid var(--red);padding:4px 0 2px 12px;margin:0 0 10px}
-.sub[hidden]{display:none}
+label.ck input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--ink)}
+.sub{border-left:2px solid var(--gold);padding:4px 0 2px 12px;margin:0 0 10px}
+.sub[hidden],[hidden]{display:none!important}
 .hint{font-size:13px;color:var(--mute);margin:0 0 8px}
-.res{position:sticky;top:12px;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--bg)}
-.res .hd{padding:16px 18px 12px;color:#fff;background:var(--cg)}
-.res .hd small{display:block;font-size:13px;opacity:.92}
-.res .hd .v{font-family:"Roboto Condensed",sans-serif;font-weight:700;font-size:clamp(26px,3vw,34px);line-height:1.05}
-.res .bd{padding:14px 18px 16px}
-.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:4px 0 12px}
-.gt{border:1px solid var(--line);border-radius:9px;padding:8px 10px}
-.gt span{display:block;font-size:13px;color:var(--mute)}
-.gt b{font-family:"Roboto Condensed",sans-serif;font-size:30px;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
-.gt.opt b{font-size:24px;color:var(--mute)}
-.st{border-radius:8px;padding:9px 12px;margin:0 0 12px;font-size:15px;border:1px solid var(--line)}
-.st.ok{background:color-mix(in srgb,var(--c1) 14%,transparent)}.st.no{background:color-mix(in srgb,var(--c3) 13%,transparent)}
+.seg{display:inline-flex;border:1px solid var(--ink);margin:0 0 12px}
+.seg button{font:inherit;font-size:13px;font-weight:700;border:0;background:var(--bg);color:var(--ink);padding:8px 14px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pvout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:2px 0 10px}
+.pvout div{background:var(--bg);border:1px solid var(--line);border-top:2px solid var(--gold);padding:8px 12px}
+.pvout span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.pvout b{font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}
+.pvout small{display:block;font-size:12.5px;color:var(--mute)}
+.res{position:sticky;top:80px;border:1px solid var(--ink);overflow:hidden;background:var(--bg);box-shadow:0 4px 24px rgba(26,39,68,.10)}
+.res .hd{padding:16px 18px 13px;color:#fff;background:var(--cg)}
+.res .hd small{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.9}
+.res .hd small#rInt{font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;margin-top:2px}
+.res .hd .v{font-weight:700;font-size:clamp(25px,2.8vw,32px);line-height:1.1;margin-top:4px}
+.res .bd{padding:16px 18px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:0 0 14px}
+.gt{border:1px solid var(--line);border-top:2px solid var(--ink);padding:8px 10px}
+.gt span{display:block;font-size:10px;color:var(--faint)}
+.gt b{font-size:30px;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gt.opt{border-top-color:var(--gold)}.gt.opt b{font-size:24px;color:var(--mute)}
+.st{padding:9px 12px;margin:0 0 12px;font-size:15px;border:1px solid var(--line)}
+.st.ok{background:color-mix(in srgb,var(--c1) 12%,transparent);border-left:3px solid var(--c1)}.st.no{background:color-mix(in srgb,var(--c3) 10%,transparent);border-left:3px solid var(--c3)}
 .ruler{margin:2px 0 14px}
-.ruler .bar{display:flex;height:16px;border-radius:4px;overflow:hidden}
+.ruler .bar{display:flex;height:14px}
 .ruler .bar i{display:block;height:100%}
 .ruler .mk{position:relative;height:26px}
 .ruler .mk b{position:absolute;top:2px;transform:translateX(-50%);font-size:13px;white-space:nowrap}
@@ -73,76 +97,87 @@ label.ck input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(
 .ruler .lb{display:flex;font-size:12.5px;color:var(--mute)}
 .ruler .lb span{text-align:center}
 .why{list-style:none;margin:0 0 12px;padding:0}
-.why li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
-.why li small{grid-column:2;color:var(--mute);font-size:13px}
-.cor{display:inline-block;font-size:12.5px;font-weight:700;border-radius:4px;padding:2px 7px;color:#111;background:var(--cg);white-space:nowrap;height:fit-content}
-.cor.c1{background:var(--c1);color:#fff}.cor.c2a{background:var(--c2a)}.cor.c2b{background:var(--c2b)}.cor.c3{background:var(--c3);color:#fff}.cor.cg{background:var(--cg);color:#fff}
-.res h3{font-size:16px;margin:14px 0 2px}
+.why li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.why li small{grid-column:2;color:var(--faint);font-size:13px}
+.cor{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.04em;padding:2px 7px;color:#fff;background:var(--cg);white-space:nowrap;height:fit-content}
+.cor.c1{background:var(--c1)}.cor.c2a{background:var(--c2a);color:#1a2744}.cor.c2b{background:var(--c2b)}.cor.c3{background:var(--c3)}.cor.cg{background:var(--cg)}
+.res h3{font-size:10.5px;color:var(--ink);margin:16px 0 4px}
 .disc{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px;margin:8px 0 0}
-.need{background:color-mix(in srgb,var(--c2a) 22%,transparent);border-radius:8px;padding:8px 12px;margin:0 0 10px;font-size:15px}
+.need{background:var(--goldpale);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);padding:8px 12px;margin:0 0 10px;font-size:15px}
 .mbar{display:none}
 .plan{margin:4px 0 6px}
 .plan .r{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 3em;gap:4px 10px;align-items:center;font-size:14px;padding:4px 0}
-.plan .r small{display:block;color:var(--mute);font-size:13px}
+.plan .r small{display:block;color:var(--faint);font-size:13px}
 .plan em{font-style:normal;font-weight:700;color:var(--c1)}
-.plan .t{position:relative;height:14px;background:var(--panel);border-radius:3px}
-.plan .t i{position:absolute;left:0;top:0;bottom:0;background:var(--cg);border-radius:3px}
+.plan .t{position:relative;height:14px;background:var(--panel);border:1px solid var(--line)}
+.plan .t i{position:absolute;left:0;top:0;bottom:0;background:var(--cg)}
 .plan .r.hit .t i{background:var(--c1)}
-.plan .t s{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink)}
-.plan .r b{text-align:right;font:700 18px "Roboto Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.plan .t s{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--ink)}
+.plan .r b{text-align:right;font-size:18px;font-variant-numeric:tabular-nums}
 .acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 4px}
-#copyBox{width:100%;font:13px/1.4 Roboto,sans-serif;margin:6px 0;border:1px solid var(--line);border-radius:7px;padding:8px;background:var(--bg);color:var(--ink)}
+#copyBox{width:100%;font-family:inherit;font-size:13px;line-height:1.4;margin:6px 0;border:1px solid var(--line);padding:8px;background:var(--bg);color:var(--ink)}
 /* algorithm */
 .flow{display:grid;gap:10px;margin-top:14px}
-.step{display:grid;grid-template-columns:44px minmax(0,1.1fr) minmax(0,1.6fr);gap:14px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:14px}
-.step .n{width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:700 20px "Roboto Condensed",sans-serif}
+.step{display:grid;grid-template-columns:44px minmax(0,1.1fr) minmax(0,1.6fr);gap:14px;align-items:start;border:1px solid var(--line);background:var(--bg);padding:14px}
+.step .n{width:38px;height:38px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:18px}
 .step .q{font-weight:700;font-size:17px}
 .step .q small{display:block;font-weight:400;color:var(--mute);font-size:14px;margin-top:3px}
 .act{display:grid;gap:6px}
 .act div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;font-size:15px}
 .cols4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
-.col{border-radius:9px;padding:12px;border:1px solid var(--line);border-top:8px solid var(--cg);font-size:15px}
-.col h3{font-size:18px;margin-bottom:2px}.col .pc{font:700 22px "Roboto Condensed",sans-serif;margin-bottom:6px}
+.col{padding:12px 14px;border:1px solid var(--line);border-top:4px solid var(--cg);background:var(--bg);font-size:15px}
+.col h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px}.col .pc{font-weight:700;font-size:24px;margin-bottom:6px}
 .col.lo{border-top-color:#8fbf9f}.col.bo{border-top-color:var(--c2a)}.col.in{border-top-color:var(--c2b)}.col.hi{border-top-color:var(--c3)}
 .cpr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
-.cpr div{background:var(--panel);border-radius:9px;padding:12px;font-size:15px}
-.cpr b{font-family:"Roboto Condensed",sans-serif;font-size:19px;display:block;margin-bottom:2px}
+.cpr div{background:var(--bg);border:1px solid var(--line);padding:12px 14px;font-size:15px}
+.cpr b{font-size:11px;letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:4px}
 /* tables */
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
-thead th{background:var(--panel);font-family:"Roboto Condensed",sans-serif;font-size:16px}
+thead th{background:var(--panel);font-size:10.5px}
 th.gh{white-space:nowrap}
 td ul{margin:0;padding-left:18px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}
 .labs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:10px}
-.lab{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg)}
+.lab{border:1px solid var(--line);padding:14px 16px;background:var(--bg)}
 .lab h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .lab ul{margin:0;padding-left:18px;font-size:15px}.lab li{margin-bottom:5px}
 .alt{background:var(--panel)}
-details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg)}
-summary{cursor:pointer;font-weight:700;min-height:32px}
-footer{font-size:14px;color:var(--mute)}
-@media(max-width:900px){.calc{grid-template-columns:minmax(0,1fr)}.res{position:static}.mbar{display:flex;position:sticky;top:0;z-index:5;gap:10px;align-items:center;justify-content:space-between;padding:10px max(4vw,16px);color:#fff;background:var(--cg);font-size:15px}.mbar b{font-family:"Roboto Condensed",sans-serif;font-size:18px}.mbar a{color:#fff;white-space:nowrap}.step{grid-template-columns:40px minmax(0,1fr)}.step .act{grid-column:1/-1}.cols4{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.cols4,.cpr{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-weight:700;font-size:12.5px;color:var(--mute)}}
-@media(max-width:600px){.plan .r{grid-template-columns:minmax(0,1fr) 3em}.plan .r>span{grid-column:1/-1}}
-@media print{nav.sec,.mbar,#presets,#clear,.acts,#copyBox{display:none!important}.calc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.res{position:static}.band{padding:14px 0}header.top{padding-bottom:12px}}
+footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+@media(max-width:900px){.calc{grid-template-columns:minmax(0,1fr)}.res{position:static}header.top{position:static}.mbar{display:flex;position:sticky;top:0;z-index:5;gap:10px;align-items:center;justify-content:space-between;padding:10px max(4vw,16px);color:#fff;background:var(--cg);font-size:15px}.mbar b{font-size:17px}.mbar a{color:#fff;white-space:nowrap}.step{grid-template-columns:40px minmax(0,1fr)}.step .act{grid-column:1/-1}.cols4{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}header.top .wrap{flex-wrap:wrap;gap:0}.mark{padding:12px 0 4px}nav.sec{width:100%}nav.sec a{min-height:44px;padding:0 12px 0 0;margin-right:6px}html{scroll-padding-top:56px}}
+@media(max-width:600px){.cols4,.cpr{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-weight:700;font-size:12.5px;color:var(--mute)}.plan .r{grid-template-columns:minmax(0,1fr) 3em}.plan .r>span{grid-column:1/-1}}
+@media print{header.top,.mbar,.howto,#clear,.acts,#copyBox{display:none!important}.calc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.res{position:static;box-shadow:none}.band{padding:14px 0}}
 @media(prefers-reduced-motion:no-preference){.ruler .mk b{transition:left .35s ease}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header class="top"><div class="wrap">
-<h1>Lipid therapy quick reference</h1>
-<p>Who starts a statin, the treatment goals, and when to order Lp(a), apoB, hsCRP and CAC, from the 2026 ACC/AHA Dyslipidemia Guideline (Blumenthal et al, <i>Circulation</i> 2026;153:e1154-e1276). Each rule cites its section, recommendation or figure.</p>
-<nav class="sec" aria-label="Sections"><a href="#calculator">Calculator</a><a href="#algorithm">Algorithm</a><a href="#goals">Goals</a><a href="#labs">When to order labs</a><a href="#tables">Reference tables</a><a href="#reading">How this tool reads the guideline</a></nav>
+<a class="mark" href="#top"><i aria-hidden="true">LLT</i><span>Lipid therapy<br>Quick reference</span></a>
+<nav class="sec" aria-label="Sections"><a href="#calculator">Calculator</a><a href="#algorithm">Algorithm</a><a href="#goals">Goals</a><a href="#labs">Labs</a><a href="#tables">Tables</a><a href="#reading">Method</a></nav>
 </div></header>
+<section class="band intro" id="top"><div class="wrap">
+<p class="eyebrow">2026 ACC/AHA dyslipidemia guideline</p>
+<h1>Lipid therapy <strong>quick reference</strong></h1>
+<p>Who starts a statin, the treatment goals, and when to order Lp(a), apoB, hsCRP and CAC, from the 2026 ACC/AHA Dyslipidemia Guideline (Blumenthal et al, <i>Circulation</i> 2026;153:e1154-e1276), with the PREVENT risk equations built in. Each rule cites its section, recommendation or figure.</p>
+<div class="rule"></div>
+</div></section>
 <div class="mbar" id="mbar" aria-live="polite"><span><b id="mVerdict">…</b> <span id="mGoal"></span></span><a href="#result">Details</a></div>
 
 <section class="band" id="calculator"><div class="wrap">
-<h2>Patient calculator</h2>
-<p class="lede">Enter what you know; blanks are fine. Use the PREVENT-ASCVD risk from the AHA calculator. Nothing you type is saved or sent anywhere.</p>
+<h2>Patient <strong>calculator</strong></h2>
+<p class="lede">Enter what you know; blanks are fine. PREVENT risk is calculated from the fields below, or enter one you already have. Nothing you type is saved or sent anywhere.</p>
+<details class="howto"><summary>How to use and examples</summary><div class="in">
+<ol>
+<li><b>Patient and conditions.</b> Age, sex, clinical ASCVD, diabetes, CKD and the other conditions that set the pathway.</li>
+<li><b>Lipids.</b> Untreated (baseline) values decide eligibility; on-therapy values check progress against the goals.</li>
+<li><b>PREVENT risk.</b> Add total and HDL cholesterol, systolic BP, eGFR (or creatinine) and current treatment, and the 10- and 30-year ASCVD risk is calculated. Needed for primary prevention at ages 30-79.</li>
+<li><b>Read the result.</b> The verdict, statin intensity and goals appear beside the form (below it on a phone). Each rule that applied shows its class of recommendation and guideline section. Copy the summary into the chart.</li>
+</ol>
+<p class="hint">Example patients, made up for teaching. Load one to see how the rules apply.</p>
 <div class="presets" id="presets" aria-label="Example patients"></div>
+</div></details>
 <div class="calc">
 <form id="f" autocomplete="off" novalidate>
 <fieldset><legend>Patient</legend><div class="g">
@@ -198,9 +233,26 @@ footer{font-size:14px;color:var(--mute)}
 </div>
 <div class="cks"><label class="ck"><input type="checkbox" id="tgHigh"> TG persistently ≥175 nonfasting or ≥150 fasting</label></div>
 </fieldset>
-<fieldset><legend>Risk estimate and imaging</legend><div class="g">
+<fieldset><legend>PREVENT risk and imaging</legend>
+<div class="seg" role="group" aria-label="Source of PREVENT risk"><button type="button" id="pvCalc" aria-pressed="true">Calculate PREVENT</button><button type="button" id="pvOwn" aria-pressed="false">Enter my own</button></div>
+<div id="pvCalcBox">
+<div class="g">
+<label class="f"><span><b>Total cholesterol</b></span><input type="number" id="tc" inputmode="decimal"></label>
+<label class="f"><span><b>HDL-C</b></span><input type="number" id="hdl" inputmode="decimal"></label>
+<label class="f"><span><b>Systolic BP</b> mm Hg</span><input type="number" id="sbp" inputmode="numeric"></label>
+<label class="f"><span><b>eGFR</b> mL/min/1.73m²</span><input type="number" id="egfr" inputmode="decimal"></label>
+<label class="f"><span><b>or creatinine</b> mg/dL</span><input type="number" id="cr" inputmode="decimal" step="0.01"></label>
+</div>
+<div class="cks"><label class="ck"><input type="checkbox" id="bpTx"> On blood pressure medication</label><label class="ck"><input type="checkbox" id="statinNow"> Taking a statin now</label></div>
+<div class="pvout" id="pvOut"></div>
+<p class="hint" id="pvMsg"></p>
+<p class="hint">PREVENT base model (Khan et al, <i>Circulation</i> 2024). Age, sex, diabetes and smoking come from the fields above. 10-year risk covers ages 30-79; 30-year risk, ages 30-59.</p>
+</div>
+<div id="pvOwnBox" hidden><div class="g">
 <label class="f"><span><b>PREVENT 10-y</b> ASCVD %</span><input type="number" id="p10" inputmode="decimal" step="0.1"></label>
 <label class="f"><span><b>PREVENT 30-y</b> ASCVD %</span><input type="number" id="p30" inputmode="decimal" step="0.1"></label>
+</div></div>
+<div class="g">
 <label class="f"><span><b>CAC score</b> (AU)</span><input type="number" id="cac" inputmode="numeric" min="0"></label>
 <label class="f"><span><b>Incidental CAC</b> on CT</span><select id="inc"><option value="none">None reported</option><option value="mild">Mild</option><option value="modsev">Moderate to severe</option></select></label>
 </div>
@@ -222,7 +274,7 @@ footer{font-size:14px;color:var(--mute)}
 </div></div></section>
 
 <section class="band alt" id="algorithm"><div class="wrap">
-<h2>Who starts LDL-lowering therapy</h2>
+<h2>Who starts <strong>LDL-lowering therapy</strong></h2>
 <p class="lede">Work down the list; the first group that fits sets the pathway. Everyone gets health behavior counseling (COR 1). Colours are the guideline's classes of recommendation.</p>
 <div class="flow">
 <div class="step"><div class="n">1</div><div class="q">Clinical ASCVD?<small>Check very high risk (Figure 10)</small></div><div class="act">
@@ -251,7 +303,7 @@ footer{font-size:14px;color:var(--mute)}
 </div></section>
 
 <section class="band" id="goals"><div class="wrap">
-<h2>Treatment goals (Figure 1)</h2>
+<h2>Treatment <strong>goals</strong> (Figure 1)</h2>
 <p class="lede">Goals are back alongside percentage reduction: moderate-intensity aims for 30-49%, high-intensity for ≥50%. Judge response by both (3.5). LDL-C and non-HDL-C goals are levels at which to consider intensifying.</p>
 <div class="scroll"><table class="stack" id="goalTable">
 <thead><tr><th>Patient population</th><th class="gh">LDL-C &lt;100, non-HDL-C &lt;130</th><th class="gh">LDL-C &lt;70, non-HDL-C &lt;100</th><th class="gh">LDL-C &lt;55, non-HDL-C &lt;85</th></tr></thead>
@@ -267,7 +319,7 @@ footer{font-size:14px;color:var(--mute)}
 </div></section>
 
 <section class="band alt" id="labs"><div class="wrap">
-<h2>When to order labs and imaging</h2>
+<h2>When to order <strong>labs and imaging</strong></h2>
 <div class="labs">
 <div class="lab"><h3>Lipid panel <span class="cor c1">1</span></h3><ul><li>Screen from age 19, at least every 5 y; more often with risk factors. Children once at 9-11 y; cascade screening from age 2 (2a). (3.1)</li><li>Nonfasting is fine unless TG are high. Estimate LDL-C with Martin/Hopkins or Sampson/NIH, not Friedewald. (3.2)</li><li>On therapy: 4-12 weeks after starting or changing, then every 6-12 months. (3.5)</li></ul></div>
 <div class="lab"><h3>Lp(a) <span class="cor c1">1</span></h3><ul><li>Measure once in every adult; it changes little over life. (3.4)</li><li>Report in nmol/L from an isoform-insensitive assay.</li><li>≥125 nmol/L (50 mg/dL) is a risk enhancer (~1.4-fold); ≥250 nmol/L is ≥2-fold.</li><li>High Lp(a), FH or premature ASCVD: test first-degree relatives (COR 1).</li><li>With ASCVD not at goal on max statin: add a PCSK9 mAb (COR 1, 4.2.10).</li></ul></div>
@@ -278,7 +330,7 @@ footer{font-size:14px;color:var(--mute)}
 </div></div></section>
 
 <section class="band" id="tables"><div class="wrap">
-<h2>Reference tables</h2>
+<h2>Reference <strong>tables</strong></h2>
 <div class="two">
 <div><h3>Statin intensity (Table 6)</h3><div class="scroll"><table class="stack"><thead><tr><th>Intensity</th><th>LDL-C drop</th><th>Statins and daily doses</th></tr></thead><tbody>
 <tr><th>High</th><td>≥50%</td><td>Atorvastatin 40-80 mg; rosuvastatin 20-40 mg</td></tr>
@@ -298,12 +350,13 @@ footer{font-size:14px;color:var(--mute)}
 </div></div></section>
 
 <section class="band alt" id="reading"><div class="wrap">
-<h2>How this tool reads the guideline</h2>
+<h2>How this tool <strong>reads the guideline</strong></h2>
 <p class="lede">Where the text leaves room, the calculator takes the reading below. Each one is flagged in its result.</p>
 <div class="labs">
 <div class="lab"><ul>
 <li><b>Several rules can apply.</b> The calculator lists every rule that fired and shows the strictest goal and highest intensity among them.</li>
 <li><b>"Higher end" of intermediate risk</b> has no cut point in the guideline; the tool says "at least moderate, high-intensity toward the upper end."</li>
+<li><b>PREVENT</b> uses the published base-model ASCVD equations (no HbA1c, UACR or SDI terms), checked against the worked example in the PREVENT supplement. Inputs outside its valid ranges are not calculated.</li>
 <li><b>Age 76-79.</b> PREVENT and Section 4.2.3.7 cover 30-79, and the older-adult advice (over 75) is added as a caution.</li>
 </ul></div>
 <div class="lab"><ul>
@@ -323,7 +376,7 @@ footer{font-size:14px;color:var(--mute)}
 
 <footer class="band"><div class="wrap">
 <p><b>Decision support only.</b> This tool summarizes guideline recommendations and does not replace clinical judgment or a benefit-risk discussion with the patient. Check doses, interactions and contraindications before prescribing.</p>
-<p>Source: Blumenthal RS, et al. 2026 ACC/AHA/multisociety guideline on the management of dyslipidemia. <i>Circulation</i>. 2026;153:e1154-e1276. <a href="https://doi.org/10.1161/CIR.0000000000001423">doi:10.1161/CIR.0000000000001423</a>. PREVENT risk: AHA PREVENT calculator. Example patients are made up for teaching.</p>
+<p>Source: Blumenthal RS, et al. 2026 ACC/AHA/multisociety guideline on the management of dyslipidemia. <i>Circulation</i>. 2026;153:e1154-e1276. <a href="https://doi.org/10.1161/CIR.0000000000001423">doi:10.1161/CIR.0000000000001423</a>. PREVENT: Khan SS, et al. Development and validation of the American Heart Association PREVENT equations. <i>Circulation</i>. 2024;149:430-449. Example patients are made up for teaching.</p>
 </div></footer>
 
 <script>
@@ -344,6 +397,7 @@ function evaluate(p) {
   if (has(p.curLdl) && has(p.curNh) && p.curNh < p.curLdl) R.need.push("On-therapy non-HDL-C is lower than LDL-C; check both values.");
   if (has(p.p10) && has(p.p30) && p.p30 < p.p10) R.need.push("The 30-year risk is lower than the 10-year risk; check the PREVENT values.");
   if ((has(p.p10) && (p.p10 < 0 || p.p10 > 100)) || (has(p.p30) && (p.p30 < 0 || p.p30 > 100))) R.need.push("PREVENT risk should be a percentage from 0 to 100.");
+  if (has(p.egfrUsed) && p.egfrUsed < 60 && p.ckd === "none") R.need.push(`eGFR ${p.egfrUsed} is under 60: if it has lasted 3 months or more, set CKD to stage 3-4.`);
   const lpaHi = has(p.lpa) && p.lpa >= (p.lpaU === "mgdl" ? 50 : 125);
   const lpaTxt = has(p.lpa) ? "Lp(a) " + p.lpa + (p.lpaU === "mgdl" ? " mg/dL" : " nmol/L") : "";
   if (has(p.lpa) && p.lpaU === "mgdl") R.notes.push({ cor: "read", txt: "Lp(a) entered in mg/dL: the tool uses ≥50 mg/dL as the enhancer cut point. Conversion to nmol/L depends on the assay; nmol/L from an isoform-insensitive assay is preferred.", sec: "3.4; Table 4" });
@@ -475,7 +529,7 @@ function evaluate(p) {
     if (p.inc === "modsev") add({ lvl: 3, cor: "2a", int: 3, ldl: 70, nh: 100, pct: 50, sec: "4.2.7 rec 6; 4.2.3.6 rec 5", txt: "Moderate to severe incidental coronary calcium on noncardiac CT: high-intensity statin is reasonable, LDL-C <70." });
     // PREVENT pathway (4.2.3.7, Fig 6)
     if (!severe && age >= 30 && age <= 79 && inRange && !(p.dm !== "none" && age >= 40 && age <= 75)) {
-      if (!has(p10)) R.need.push("Enter the PREVENT-ASCVD 10-year risk.");
+      if (!has(p10)) R.need.push(p.pvMode === "calc" ? "Add total cholesterol, HDL-C, systolic BP and eGFR (or creatinine) to calculate PREVENT risk." : "Enter the PREVENT-ASCVD 10-year risk.");
       else {
         let r;
         if (cat === "low") {
@@ -553,36 +607,84 @@ function finish(R, p) {
 {
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const NUMS = ["age", "dmYears", "ldl", "nonhdl", "tg", "lpa", "apob", "curLdl", "curNh", "curApob", "p10", "p30", "cac"];
+// PREVENT base-model ASCVD equations (Khan et al, Circulation 2024;149:430-449), coefficients from the published supplement
+const PV10 = { F: [0.719883, 0.117697, -0.151185, -0.083536, 0.359285, 0.834858, 0.483108, 0.486462, 0.039778, 0.226531, -0.059237, -0.039576, 0.084442, -0.056784, 0.032569, -0.103598, -0.241754, -0.079114, -0.167149, -3.819975], M: [0.709985, 0.165866, -0.114429, -0.283721, 0.323998, 0.71896, 0.395697, 0.369007, 0.020362, 0.203652, -0.086558, -0.032292, 0.114563, -0.03, 0.023275, -0.092702, -0.201852, -0.097053, -0.121708, -3.500655] };
+const PV30 = { F: [0.46692, -0.089312, 0.12569, -0.154225, -0.001809, 0.322949, 0.629671, 0.268292, 0.100106, 0.049966, 0.187529, 0.015248, -0.027612, 0.073615, -0.052196, 0.031692, -0.10461, -0.272779, -0.153091, -0.129915, -1.974074], M: [0.39941, -0.093748, 0.174464, -0.120203, -0.066512, 0.275304, 0.479026, 0.178263, -0.021879, 0.060255, 0.142118, 0.0136, -0.021826, 0.101315, -0.031262, 0.020673, -0.092093, -0.215995, -0.154881, -0.071255, -1.736444] };
+function ckdEpi(cr, age, sex) { const f = sex === "F", k = f ? 0.7 : 0.9, a = f ? -0.241 : -0.302; return Math.round(142 * Math.min(cr / k, 1) ** a * Math.max(cr / k, 1) ** -1.2 * 0.9938 ** age * (f ? 1.012 : 1)); }
+function prevent(q) {
+  const miss = [], bad = [], ok = (v) => v !== null && v !== undefined && !Number.isNaN(v);
+  [["age", "age"], ["tc", "total cholesterol"], ["hdl", "HDL-C"], ["sbp", "systolic BP"], ["egfr", "eGFR or creatinine"]].forEach(([k, n]) => { if (!ok(q[k])) miss.push(n); });
+  if (miss.length) return { miss };
+  [["age", 30, 79, "age"], ["tc", 130, 320, "total cholesterol"], ["hdl", 20, 100, "HDL-C"], ["sbp", 90, 180, "systolic BP"], ["egfr", 15, 140, "eGFR"]].forEach(([k, lo, hi, n]) => { if (q[k] < lo || q[k] > hi) bad.push(`${n} ${lo}-${hi}`); });
+  if (bad.length) return { bad };
+  const a = (q.age - 55) / 10, nh = (q.tc - q.hdl) * 0.02586 - 3.5, h = (q.hdl * 0.02586 - 1.3) / 0.3;
+  const sl = (Math.min(q.sbp, 110) - 110) / 20, sh = (Math.max(q.sbp, 110) - 130) / 20;
+  const el = (Math.min(q.egfr, 60) - 60) / -15, eh = (Math.max(q.egfr, 60) - 90) / -15;
+  const dm = q.dm ? 1 : 0, sm = q.smk ? 1 : 0, bp = q.bpTx ? 1 : 0, st = q.statin ? 1 : 0;
+  const tail = [nh, h, sl, sh, dm, sm, el, eh, bp, st, bp * sh, st * nh, a * nh, a * h, a * sh, a * dm, a * sm, a * el, 1];
+  const fit = (b, x) => { const lo = b.reduce((s, c, i) => s + c * x[i], 0); return Math.round(1000 / (1 + Math.exp(-lo))) / 10; };
+  return { p10: fit(PV10[q.sex], [a, ...tail]), p30: q.age <= 59 ? fit(PV30[q.sex], [a, a * a, ...tail]) : null };
+}
+let pvMode = "calc";
+const NUMS = ["tc", "hdl", "sbp", "egfr", "cr", "age", "dmYears", "ldl", "nonhdl", "tg", "lpa", "apob", "curLdl", "curNh", "curApob", "p10", "p30", "cac"];
 const SELS = ["sex", "dm", "ckd", "crp", "inc", "lpaU"];
-const CKS = ["ascvd", "lifeExp1", "acs12", "mi", "stroke", "pad", "cabg", "hf", "ldlDespite", "alb", "retino", "neuro", "abi", "htn", "smoker", "hiv", "hefh", "otherRf", "tgHigh", "cac75", "fhx", "ancestry", "inflam", "ckm", "repro", "prs"];
+const CKS = ["bpTx", "statinNow", "ascvd", "lifeExp1", "acs12", "mi", "stroke", "pad", "cabg", "hf", "ldlDespite", "alb", "retino", "neuro", "abi", "htn", "smoker", "hiv", "hefh", "otherRf", "tgHigh", "cac75", "fhx", "ancestry", "inflam", "ckm", "repro", "prs"];
 const EXAMPLES = [
-  { name: "55 M, PREVENT 7.2%", v: { age: 55, sex: "M", ldl: 142, nonhdl: 170, tg: 140, p10: 7.2, p30: 22, htn: true, lpa: 40 } },
-  { name: "48 F borderline, high Lp(a) and hsCRP", v: { age: 48, sex: "F", ldl: 130, nonhdl: 155, p10: 4.1, lpa: 180, crp: "twice" } },
+  { name: "55 M smoker, intermediate risk", v: { age: 55, sex: "M", ldl: 145, tg: 140, tc: 225, hdl: 40, sbp: 148, egfr: 88, htn: true, smoker: true, lpa: 40 } },
+  { name: "48 F borderline, high Lp(a) and hsCRP", v: { age: 48, sex: "F", ldl: 130, tc: 210, hdl: 52, sbp: 146, egfr: 95, bpTx: true, htn: true, smoker: true, lpa: 180, crp: "twice" } },
   { name: "62 M, MI and recent ACS", v: { age: 62, sex: "M", ascvd: true, mi: true, acs12: true, htn: true, ldl: 120, curLdl: 68, curNh: 95, lpa: 60 } },
-  { name: "45 F, type 2 diabetes 12 y", v: { age: 45, sex: "F", dm: "t2", dmYears: 12, alb: true, ldl: 110, p10: 6, lpa: 20 } },
+  { name: "45 F, type 2 diabetes 12 y", v: { age: 45, sex: "F", dm: "t2", dmYears: 12, alb: true, ldl: 110, tc: 185, hdl: 48, sbp: 134, egfr: 62, bpTx: true, htn: true, lpa: 20 } },
   { name: "38 M, LDL-C 205, HeFH", v: { age: 38, sex: "M", ldl: 205, nonhdl: 230, hefh: true } },
-  { name: "52 M intermediate, CAC 0", v: { age: 52, sex: "M", ldl: 140, p10: 6, cac: 0, lpa: 30 } },
-  { name: "44 M, HIV on ART", v: { age: 44, sex: "M", hiv: true, ldl: 110, p10: 2.5, p30: 9 } },
-  { name: "34 F, low 10-y risk, LDL-C 165", v: { age: 34, sex: "F", ldl: 165, p10: 0.8, p30: 12 } },
-  { name: "67 F, CAC 420", v: { age: 67, sex: "F", ldl: 130, p10: 8, cac: 420, lpa: 50 } },
+  { name: "52 M intermediate, CAC 0", v: { age: 52, sex: "M", ldl: 140, tc: 220, hdl: 38, sbp: 160, egfr: 85, bpTx: true, htn: true, cac: 0, lpa: 30 } },
+  { name: "44 M, HIV on ART", v: { age: 44, sex: "M", hiv: true, ldl: 110, tc: 190, hdl: 42, sbp: 128, egfr: 95 } },
+  { name: "34 F smoker, LDL-C 165", v: { age: 34, sex: "F", ldl: 165, tc: 250, hdl: 45, sbp: 140, egfr: 110, smoker: true } },
+  { name: "67 F, CAC 420, creatinine 0.8", v: { age: 67, sex: "F", ldl: 130, tc: 210, hdl: 55, sbp: 138, cr: 0.8, bpTx: true, htn: true, cac: 420, lpa: 50 } },
 ];
 function read() {
   const p = {};
   NUMS.forEach((k) => { const s = $(k).value.trim(); p[k] = s === "" ? null : Number(s); if (Number.isNaN(p[k])) p[k] = null; });
   SELS.forEach((k) => (p[k] = $(k).value));
   CKS.forEach((k) => (p[k] = $(k).checked));
+  p.pvMode = pvMode;
+  p.nhDerived = p.nonhdl === null && p.tc !== null && p.hdl !== null && p.tc > p.hdl;
+  if (p.nhDerived) p.nonhdl = p.tc - p.hdl;
+  p.egfrFromCr = p.egfr === null && p.cr > 0 && p.age > 0;
+  p.egfrUsed = p.egfrFromCr ? ckdEpi(p.cr, p.age, p.sex) : p.egfr;
+  if (pvMode === "calc") {
+    p.pv = (p.tc !== null || p.hdl !== null || p.sbp !== null || p.egfrUsed !== null) ? prevent({ age: p.age, sex: p.sex, tc: p.tc, hdl: p.hdl, sbp: p.sbp, egfr: p.egfrUsed, dm: p.dm !== "none", smk: p.smoker, bpTx: p.bpTx, statin: p.statinNow }) : null;
+    p.p10 = p.pv && p.pv.p10 !== undefined ? p.pv.p10 : null;
+    p.p30 = p.pv && p.pv.p30 !== undefined ? p.pv.p30 : null;
+  }
   return p;
+}
+function setMode(m) {
+  pvMode = m;
+  $("pvCalc").setAttribute("aria-pressed", m === "calc"); $("pvOwn").setAttribute("aria-pressed", m === "own");
+  $("pvCalcBox").hidden = m !== "calc"; $("pvOwnBox").hidden = m !== "own";
+}
+function showPv(p) {
+  $("nonhdl").placeholder = p.nhDerived ? `TC − HDL = ${p.tc - p.hdl}` : "";
+  if (pvMode !== "calc") return;
+  const pv = p.pv, cat = (x) => (x < 3 ? "low" : x < 5 ? "borderline" : x < 10 ? "intermediate" : "high");
+  let o = "", m = p.egfrFromCr ? `eGFR ${p.egfrUsed} from creatinine (CKD-EPI 2021, race-free). ` : "";
+  if (p.ascvd) m += "PREVENT is for primary prevention; it is not used with clinical ASCVD.";
+  else if (p.hefh || p.ldl >= 190) m += "PREVENT is not used with LDL-C ≥190 or familial hypercholesterolemia (4.2.4.1).";
+  else if (!pv) m += "Fill in the fields above to calculate PREVENT-ASCVD risk.";
+  else if (pv.miss) m += "Still needed: " + pv.miss.join(", ") + ".";
+  else if (pv.bad) m += "Outside the range PREVENT was built on (" + pv.bad.join("; ") + "), so risk is not calculated.";
+  else o = `<div><span>10-year ASCVD</span><b>${pv.p10}%</b><small>${cat(pv.p10)} risk</small></div><div><span>30-year ASCVD</span><b>${pv.p30 === null ? "–" : pv.p30 + "%"}</b><small>${pv.p30 === null ? "ages 30-59 only" : pv.p30 >= 10 ? "≥10%" : "under 10%"}</small></div>`;
+  $("pvOut").innerHTML = o; $("pvMsg").textContent = m;
 }
 function setAll(v) {
   NUMS.forEach((k) => ($(k).value = v[k] ?? ""));
   SELS.forEach((k) => ($(k).selectedIndex = 0));
   CKS.forEach((k) => ($(k).checked = false));
   Object.entries(v).forEach(([k, x]) => { if (SELS.includes(k)) $(k).value = x; if (CKS.includes(k)) $(k).checked = !!x; });
+  setMode(v.p10 != null ? "own" : "calc");
 }
 const corCls = (c) => { const s = String(c); return s.startsWith("1") ? "c1" : s.startsWith("2a") ? "c2a" : s.startsWith("2b") ? "c2b" : s.startsWith("3") ? "c3" : "cg"; };
 const corTxt = (c) => (c === "read" ? "Note" : c === "judgment" ? "Judgment" : /^[123]/.test(String(c)) ? "COR " + c : String(c));
-const LVLC = ["var(--c3)", "var(--cg)", "var(--c2b)", "#a8870a", "var(--c1)"];
+const LVLC = ["var(--c3)", "#4a5568", "var(--c2b)", "#92600a", "var(--c1)"];
 function item(f) { return `<li><span class="cor ${corCls(f.cor)}">${esc(corTxt(f.cor))}</span><span>${esc(f.txt)}</span><small>${esc(f.sec)}</small></li>`; }
 function ruler(p10) {
   const max = 20, x = Math.min(p10, max) / max * 100;
@@ -621,6 +723,7 @@ function noteText(p, R) {
   const L = ["Lipid therapy, 2026 ACC/AHA dyslipidemia guideline"], G = R.goal;
   const pt = [p.age != null && p.age + " y", p.sex === "F" ? "female" : "male"].filter(Boolean).join(" ");
   L.push("Patient: " + pt + (R.branch ? "; " + R.branch.toLowerCase() : "") + (R.branch === "Secondary prevention" ? (R.vhr ? ", very high risk" : ", not very high risk") : "") + (p.p10 != null && R.branch === "Primary prevention" ? `; PREVENT 10-y ${p.p10}%${R.cat ? " (" + R.cat + ")" : ""}` : "") + (p.p30 != null && R.branch === "Primary prevention" ? `, 30-y ${p.p30}%` : ""));
+  if (p.pv && p.pv.p10 !== undefined) L.push(`PREVENT calculated from TC ${p.tc}, HDL-C ${p.hdl}, SBP ${p.sbp}${p.bpTx ? " treated" : ""}, eGFR ${p.egfrUsed}${p.dm !== "none" ? ", diabetes" : ""}${p.smoker ? ", smoker" : ""}${p.statinNow ? ", on statin" : ""}`);
   const labs = [p.ldl != null && "LDL-C " + p.ldl, p.nonhdl != null && "non-HDL-C " + p.nonhdl, p.tg != null && "TG " + p.tg, p.apob != null && "apoB " + p.apob, p.lpa != null && "Lp(a) " + p.lpa + (p.lpaU === "mgdl" ? " mg/dL" : " nmol/L"), p.cac != null && "CAC " + p.cac].filter(Boolean);
   if (labs.length) L.push("Untreated: " + labs.join(", "));
   L.push("Assessment: " + R.verdict + (R.int ? "; " + INT[R.int] + " statin" : ""));
@@ -638,6 +741,7 @@ function render() {
   const p = read();
   $("vhrBox").hidden = !p.ascvd;
   $("dmBox").hidden = p.dm === "none";
+  showPv(p);
   const R = evaluate(p);
   const col = R.scope ? "var(--cg)" : LVLC[R.level] || "var(--cg)";
   $("rHd").style.background = col; $("mbar").style.background = col;
@@ -674,7 +778,7 @@ $("result").addEventListener("click", async (ev) => {
   try { await navigator.clipboard.writeText(t); $("copyMsg").textContent = "Copied."; }
   catch (e) { const x = $("copyBox"); x.hidden = false; x.value = t; x.focus(); x.select(); $("copyMsg").textContent = "Copying is blocked here; the text is selected below."; }
 });
-$("presets").innerHTML = '<span class="hint" style="align-self:center;margin:0">Examples:</span>' + EXAMPLES.map((e, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="false">${esc(e.name)}</button>`).join("");
+$("presets").innerHTML = EXAMPLES.map((e, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="false">${esc(e.name)}</button>`).join("");
 $("presets").addEventListener("click", (ev) => {
   const b = ev.target.closest("button[data-i]"); if (!b) return;
   setAll(EXAMPLES[+b.dataset.i].v);
@@ -684,9 +788,10 @@ $("presets").addEventListener("click", (ev) => {
 $("f").addEventListener("input", () => { document.querySelectorAll("#presets .chip").forEach((c) => c.setAttribute("aria-pressed", "false")); render(); });
 $("f").addEventListener("change", render);
 $("f").addEventListener("submit", (e) => e.preventDefault());
+$("pvCalc").addEventListener("click", () => { setMode("calc"); render(); });
+$("pvOwn").addEventListener("click", () => { setMode("own"); render(); });
 $("clear").addEventListener("click", () => { setAll({}); document.querySelectorAll("#presets .chip").forEach((c) => c.setAttribute("aria-pressed", "false")); render(); });
-setAll(EXAMPLES[0].v);
-document.querySelector('#presets .chip[data-i="0"]').setAttribute("aria-pressed", "true");
+setAll({});
 render();
 }
 </script>
