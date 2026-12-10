@@ -34,6 +34,7 @@ header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1
 header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
 .mark{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);flex:none}
 .mark i{width:34px;height:34px;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-weight:700;font-size:13px;line-height:1;font-style:normal;letter-spacing:.04em}
+.mark img{height:40px;width:auto;display:block}
 .mark span{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1.35}
 nav.sec{display:flex;overflow-x:auto;scrollbar-width:none}
 nav.sec a{flex:none;color:var(--mute);text-decoration:none;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:0 14px;min-height:64px;display:flex;align-items:center;border-bottom:2px solid transparent}
@@ -154,7 +155,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 </head>
 <body>
 <header class="top"><div class="wrap">
-<a class="mark" href="#top"><i aria-hidden="true">LLT</i><span>Lipid therapy<br>Quick reference</span></a>
+<a class="mark" href="https://www.venturafamilymed.org"><img src="https://static.wixstatic.com/media/48ea68_21770b96de134293966db6558bd3d23a~mv2.png/v1/fill/w_75,h_79,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/vcmc-fmr-icon.png" alt="VCMC Family Medicine Residency logo" width="38" height="40" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><i aria-hidden="true" hidden>VC</i><span>Ventura County Medical Center<br>Family Medicine Residency Program</span></a>
 <nav class="sec" aria-label="Sections"><a href="#calculator">Calculator</a><a href="#algorithm">Algorithm</a><a href="#goals">Goals</a><a href="#labs">Labs</a><a href="#tables">Tables</a><a href="#reading">Method</a></nav>
 </div></header>
 <section class="band intro" id="top"><div class="wrap">
@@ -288,7 +289,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 <div><span class="cor c1">1</span><span>Moderate-intensity statin regardless of LDL-C: 30-49%, LDL-C &lt;100, non-HDL-C &lt;130, apoB &lt;90. (4.2.5)</span></div>
 <div><span class="cor c2a">2a</span><span>High-intensity, LDL-C &lt;70, if PREVENT ≥10% or multiple risk factors; Figure 1 also sets &lt;70 with diabetes-specific enhancers (Table 17).</span></div></div></div>
 <div class="step"><div class="n">4</div><div class="q">CKD stage 3-4 or HIV on ART, age 40-75?</div><div class="act">
-<div><span class="cor c1">1</span><span>Statin regardless of LDL-C. CKD: moderate statin ± ezetimibe (4.2.8.8). HIV: pitavastatin, rosuvastatin or pravastatin; check ART interactions (4.2.8.9, Table 22).</span></div></div></div>
+<div><span class="cor c1">1</span><span>Statin regardless of LDL-C. CKD: moderate statin ± ezetimibe (4.2.8.8). HIV: pitavastatin, rosuvastatin or pravastatin; check ART interactions (4.2.8.9, Table 22). Based on REPRIEVE: pitavastatin 4 mg cut major cardiovascular events 35% in people with HIV at low to moderate risk (Grinspoon et al, <a href="https://doi.org/10.1056/NEJMoa2304146"><i>N Engl J Med</i> 2023;389:687-699</a>).</span></div></div></div>
 <div class="step"><div class="n">5</div><div class="q">Age 30-79, LDL-C 70-189?<small>Calculate PREVENT-ASCVD 10-y and 30-y risk, then talk benefit and risk (COR 1)</small></div><div class="act">
 <div><span class="cor c3">3</span><span>Untreated LDL-C &lt;70 and non-HDL-C &lt;100 with no other risk factors: no benefit from starting LLT. (4.2.3.7 rec 12)</span></div></div></div>
 </div>
@@ -314,6 +315,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 <tr><th>Subclinical atherosclerosis</th><td>CAC 1-99 AU and &lt;75th percentile</td><td>CAC 100-299 or ≥75th percentile; CAC 300-999 (optional &lt;55, apoB &lt;55)</td><td>CAC ≥1000 AU</td></tr>
 <tr><th>Hypertriglyceridemia</th><td>Under 50 y with no other risk enhancers</td><td>Clinical ASCVD not at very high risk (apoB &lt;70); age 40-75 with ≥1 ASCVD risk factor (apoB &lt;70)</td><td>Clinical ASCVD at very high risk (apoB &lt;55)</td></tr>
 <tr><th>Clinical ASCVD</th><td>Not applicable</td><td>Not at very high risk (optional &lt;55, non-HDL-C &lt;85, apoB &lt;55)</td><td>At very high risk (apoB &lt;55); with CKD</td></tr>
+<tr><th>Familial hypercholesterolemia (FH)</th><td>Not applicable</td><td>Without ASCVD</td><td>Clinical ASCVD</td></tr>
 </tbody></table></div>
 <p class="hint" style="margin-top:8px">Values in mg/dL. ApoB goals are optional and used once LDL-C and non-HDL-C goals are met (3.3).</p>
 </div></section>
@@ -454,8 +456,8 @@ function evaluate(p) {
     if (p.ckd === "34") add({ lvl: 4, cor: "1", int: 3, ldl: 55, nh: 85, pct: 50, sec: "4.2.8.8 rec 2",
       txt: "CKD stage 3 or higher with clinical ASCVD: high-intensity statin, with ezetimibe and/or PCSK9 mAb as needed, to LDL-C <55." });
     if (p.ckd === "dial") R.notes.push({ cor: "2b", txt: "On dialysis: starting a statin has not shown benefit; continuing an existing statin may be reasonable. Individualize.", sec: "4.2.8.8 rec 3" });
-    if (has(ldl) && ldl >= 190) add({ lvl: 4, cor: "1", int: 4, ldl: 55, nh: 85, apob: 55, sec: "4.2.4.3; Fig 7",
-      txt: "LDL-C ≥190 with clinical ASCVD: maximally tolerated statin, then ezetimibe, PCSK9 mAb or bempedoic acid to LDL-C <55." });
+    if ((has(ldl) && ldl >= 190) || p.hefh) add({ lvl: 4, cor: "1", int: 4, ldl: 55, nh: 85, apob: 55, sec: "4.2.4.3; Fig 1, 7",
+      txt: `${has(ldl) && ldl >= 190 ? "LDL-C ≥190" : "Familial hypercholesterolemia"} with clinical ASCVD: maximally tolerated statin, then ezetimibe, PCSK9 mAb or bempedoic acid to LDL-C <55.` });
     if (lpaHi) R.notes.push({ cor: "1", txt: `${lpaTxt} with ASCVD:`.replace(/^Lp\(a\)/, "Elevated Lp(a),") + " if not at goal on maximally tolerated statin, add a PCSK9 mAb with proven outcome benefit.", sec: "4.2.10" });
     if (p.tgHigh || (has(p.tg) && p.tg >= 150 && p.tg < 1000)) R.notes.push({ cor: "1", txt: "ASCVD with TG 150-999 and LDL-C ≥55 on maximally tolerated statin: intensify LDL-lowering therapy.", sec: "4.2.9" });
   } else {
