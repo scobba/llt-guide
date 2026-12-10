@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lipid Therapy Quick Reference</title>
+<meta name="claude:search" content="A quick reference and calculator for starting cholesterol-lowering therapy under the 2026 ACC/AHA dyslipidemia guideline. Enter age, conditions, lipids, a PREVENT-ASCVD risk you already calculated and optional CAC, and it shows whether a statin is indicated, the intensity, goals, the rule that applied, a rough path to goal and a copyable summary. Also holds the decision algorithm, goals and statin intensity tables, risk enhancers and when to order Lp(a), apoB, hsCRP and CAC. Red guideline-style boxes with class-of-recommendation colors.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a clinical pocket card, exact and quiet
+   IDEA the guideline's own red recommendation boxes with COR colour chips, cut down to a laminated card
+   PICTURE the live result: verdict, goal figures large, a PREVENT risk ruler with the patient's marker
+   COLOUR white ground, near-black ink, guideline red #b31b1b, COR green/yellow/orange/red as working colours
+   TYPE Roboto Condensed 700 for heads and figures, Roboto for text
+   LAYOUT red title band with section links; inputs left, sticky result right; stacks to result-bar, inputs, result on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111417);--ink:light-dark(#16191f,#e9ecef);--mute:light-dark(#5a6370,#a3acb7);--line:light-dark(#d9dde2,#2c323a);--panel:light-dark(#f4f5f7,#1a1e23);--red:#b31b1b;--redink:light-dark(#b31b1b,#ff7b72);--c1:light-dark(#2f8f4e,#4cbf6e);--c2a:light-dark(#e0b21b,#e9c445);--c2b:light-dark(#e07a2a,#f0954b);--c3:light-dark(#cf3d3d,#ef6a6a);--cg:light-dark(#7b8490,#8a939e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fig-n{font-family:"Roboto Condensed",Roboto,sans-serif;letter-spacing:-.01em}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-size:30px;line-height:1.1;margin:0 0 6px}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 10px}
+a{color:var(--redink)}
+.band{padding:clamp(24px,3.5vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.top{background:var(--red);color:#fff;padding:22px max(4vw,16px) 0}
+header.top p{color:#fde8e8;max-width:72ch;font-size:15px}
+nav.sec{display:flex;gap:4px;overflow-x:auto;margin-top:14px}
+nav.sec a{flex:none;color:#fff;text-decoration:none;padding:10px 14px;font-weight:500;border-radius:8px 8px 0 0}
+nav.sec a:hover,nav.sec a:focus-visible{background:rgba(255,255,255,.16);outline:none}
+.lede{color:var(--mute);max-width:75ch}
+/* calculator */
+.calc{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.chip{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 13px;cursor:pointer;min-height:40px}
+.chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:0 0 14px;padding:12px 14px 6px;background:var(--panel)}
+legend{font-family:"Roboto Condensed",sans-serif;font-weight:700;font-size:17px;padding:0 6px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px;margin-bottom:10px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+label.f span b{color:var(--ink);font-weight:500}
+input[type=number],select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:9px 10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,.chip:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--red) 55%,transparent);outline-offset:1px}
+.cks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px 14px;margin-bottom:10px}
+label.ck{display:flex;gap:9px;align-items:flex-start;font-size:15px;padding:7px 0;cursor:pointer}
+label.ck input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--red)}
+.sub{border-left:3px solid var(--red);padding:4px 0 2px 12px;margin:0 0 10px}
+.sub[hidden]{display:none}
+.hint{font-size:13px;color:var(--mute);margin:0 0 8px}
+.res{position:sticky;top:12px;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--bg)}
+.res .hd{padding:16px 18px 12px;color:#fff;background:var(--cg)}
+.res .hd small{display:block;font-size:13px;opacity:.92}
+.res .hd .v{font-family:"Roboto Condensed",sans-serif;font-weight:700;font-size:clamp(26px,3vw,34px);line-height:1.05}
+.res .bd{padding:14px 18px 16px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:4px 0 12px}
+.gt{border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.gt span{display:block;font-size:13px;color:var(--mute)}
+.gt b{font-family:"Roboto Condensed",sans-serif;font-size:30px;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gt.opt b{font-size:24px;color:var(--mute)}
+.st{border-radius:8px;padding:9px 12px;margin:0 0 12px;font-size:15px;border:1px solid var(--line)}
+.st.ok{background:color-mix(in srgb,var(--c1) 14%,transparent)}.st.no{background:color-mix(in srgb,var(--c3) 13%,transparent)}
+.ruler{margin:2px 0 14px}
+.ruler .bar{display:flex;height:16px;border-radius:4px;overflow:hidden}
+.ruler .bar i{display:block;height:100%}
+.ruler .mk{position:relative;height:26px}
+.ruler .mk b{position:absolute;top:2px;transform:translateX(-50%);font-size:13px;white-space:nowrap}
+.ruler .mk b::before{content:"";position:absolute;left:50%;top:-6px;border:6px solid transparent;border-bottom-color:var(--ink);transform:translateX(-50%) translateY(-6px)}
+.ruler .lb{display:flex;font-size:12.5px;color:var(--mute)}
+.ruler .lb span{text-align:center}
+.why{list-style:none;margin:0 0 12px;padding:0}
+.why li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.why li small{grid-column:2;color:var(--mute);font-size:13px}
+.cor{display:inline-block;font-size:12.5px;font-weight:700;border-radius:4px;padding:2px 7px;color:#111;background:var(--cg);white-space:nowrap;height:fit-content}
+.cor.c1{background:var(--c1);color:#fff}.cor.c2a{background:var(--c2a)}.cor.c2b{background:var(--c2b)}.cor.c3{background:var(--c3);color:#fff}.cor.cg{background:var(--cg);color:#fff}
+.res h3{font-size:16px;margin:14px 0 2px}
+.disc{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px;margin:8px 0 0}
+.need{background:color-mix(in srgb,var(--c2a) 22%,transparent);border-radius:8px;padding:8px 12px;margin:0 0 10px;font-size:15px}
+.mbar{display:none}
+.plan{margin:4px 0 6px}
+.plan .r{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 3em;gap:4px 10px;align-items:center;font-size:14px;padding:4px 0}
+.plan .r small{display:block;color:var(--mute);font-size:13px}
+.plan em{font-style:normal;font-weight:700;color:var(--c1)}
+.plan .t{position:relative;height:14px;background:var(--panel);border-radius:3px}
+.plan .t i{position:absolute;left:0;top:0;bottom:0;background:var(--cg);border-radius:3px}
+.plan .r.hit .t i{background:var(--c1)}
+.plan .t s{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink)}
+.plan .r b{text-align:right;font:700 18px "Roboto Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 4px}
+#copyBox{width:100%;font:13px/1.4 Roboto,sans-serif;margin:6px 0;border:1px solid var(--line);border-radius:7px;padding:8px;background:var(--bg);color:var(--ink)}
+/* algorithm */
+.flow{display:grid;gap:10px;margin-top:14px}
+.step{display:grid;grid-template-columns:44px minmax(0,1.1fr) minmax(0,1.6fr);gap:14px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:14px}
+.step .n{width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:700 20px "Roboto Condensed",sans-serif}
+.step .q{font-weight:700;font-size:17px}
+.step .q small{display:block;font-weight:400;color:var(--mute);font-size:14px;margin-top:3px}
+.act{display:grid;gap:6px}
+.act div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;font-size:15px}
+.cols4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.col{border-radius:9px;padding:12px;border:1px solid var(--line);border-top:8px solid var(--cg);font-size:15px}
+.col h3{font-size:18px;margin-bottom:2px}.col .pc{font:700 22px "Roboto Condensed",sans-serif;margin-bottom:6px}
+.col.lo{border-top-color:#8fbf9f}.col.bo{border-top-color:var(--c2a)}.col.in{border-top-color:var(--c2b)}.col.hi{border-top-color:var(--c3)}
+.cpr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.cpr div{background:var(--panel);border-radius:9px;padding:12px;font-size:15px}
+.cpr b{font-family:"Roboto Condensed",sans-serif;font-size:19px;display:block;margin-bottom:2px}
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+thead th{background:var(--panel);font-family:"Roboto Condensed",sans-serif;font-size:16px}
+th.gh{white-space:nowrap}
+td ul{margin:0;padding-left:18px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.labs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:10px}
+.lab{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg)}
+.lab h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.lab ul{margin:0;padding-left:18px;font-size:15px}.lab li{margin-bottom:5px}
+.alt{background:var(--panel)}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg)}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:900px){.calc{grid-template-columns:minmax(0,1fr)}.res{position:static}.mbar{display:flex;position:sticky;top:0;z-index:5;gap:10px;align-items:center;justify-content:space-between;padding:10px max(4vw,16px);color:#fff;background:var(--cg);font-size:15px}.mbar b{font-family:"Roboto Condensed",sans-serif;font-size:18px}.mbar a{color:#fff;white-space:nowrap}.step{grid-template-columns:40px minmax(0,1fr)}.step .act{grid-column:1/-1}.cols4{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cols4,.cpr{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-weight:700;font-size:12.5px;color:var(--mute)}}
+@media(max-width:600px){.plan .r{grid-template-columns:minmax(0,1fr) 3em}.plan .r>span{grid-column:1/-1}}
+@media print{nav.sec,.mbar,#presets,#clear,.acts,#copyBox{display:none!important}.calc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.res{position:static}.band{padding:14px 0}header.top{padding-bottom:12px}}
+@media(prefers-reduced-motion:no-preference){.ruler .mk b{transition:left .35s ease}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<h1>Lipid therapy quick reference</h1>
+<p>Who starts a statin, the treatment goals, and when to order Lp(a), apoB, hsCRP and CAC, from the 2026 ACC/AHA Dyslipidemia Guideline (Blumenthal et al, <i>Circulation</i> 2026;153:e1154-e1276). Each rule cites its section, recommendation or figure.</p>
+<nav class="sec" aria-label="Sections"><a href="#calculator">Calculator</a><a href="#algorithm">Algorithm</a><a href="#goals">Goals</a><a href="#labs">When to order labs</a><a href="#tables">Reference tables</a><a href="#reading">How this tool reads the guideline</a></nav>
+</div></header>
+<div class="mbar" id="mbar" aria-live="polite"><span><b id="mVerdict">…</b> <span id="mGoal"></span></span><a href="#result">Details</a></div>
+
+<section class="band" id="calculator"><div class="wrap">
+<h2>Patient calculator</h2>
+<p class="lede">Enter what you know; blanks are fine. Use the PREVENT-ASCVD risk from the AHA calculator. Nothing you type is saved or sent anywhere.</p>
+<div class="presets" id="presets" aria-label="Example patients"></div>
+<div class="calc">
+<form id="f" autocomplete="off" novalidate>
+<fieldset><legend>Patient</legend><div class="g">
+<label class="f"><span><b>Age</b> (years)</span><input type="number" id="age" inputmode="numeric" min="0" max="110"></label>
+<label class="f"><span><b>Sex</b></span><select id="sex"><option value="M">Male</option><option value="F">Female</option></select></label>
+</div>
+<div class="cks">
+<label class="ck"><input type="checkbox" id="ascvd"> Clinical ASCVD (ACS, MI, angina, revascularization, stroke, TIA, PAD)</label>
+<label class="ck"><input type="checkbox" id="lifeExp1"> Life expectancy under 1 year</label>
+</div>
+<div class="sub" id="vhrBox" hidden>
+<p class="hint">Very high risk (Figure 10): ≥2 major events, or 1 major event plus ≥2 high-risk conditions. Age ≥65, smoking, diabetes and hypertension are taken from the other fields.</p>
+<div class="cks">
+<label class="ck"><input type="checkbox" id="acs12"> Major: ACS in past 12 months</label>
+<label class="ck"><input type="checkbox" id="mi"> Major: MI (other than that ACS)</label>
+<label class="ck"><input type="checkbox" id="stroke"> Major: ischemic stroke</label>
+<label class="ck"><input type="checkbox" id="pad"> Major: symptomatic PAD</label>
+<label class="ck"><input type="checkbox" id="cabg"> CABG or PCI</label>
+<label class="ck"><input type="checkbox" id="hf"> Heart failure</label>
+<label class="ck"><input type="checkbox" id="ldlDespite"> LDL-C ≥100 on max statin + ezetimibe</label>
+</div></div>
+</fieldset>
+<fieldset><legend>Conditions</legend>
+<div class="g">
+<label class="f"><span><b>Diabetes</b></span><select id="dm"><option value="none">None</option><option value="t2">Type 2</option><option value="t1">Type 1</option></select></label>
+<label class="f"><span><b>CKD</b></span><select id="ckd"><option value="none">None or stage 1-2</option><option value="34">Stage 3-4, not on dialysis</option><option value="dial">On dialysis</option></select></label>
+</div>
+<div class="sub" id="dmBox" hidden><div class="g"><label class="f"><span><b>Years with diabetes</b></span><input type="number" id="dmYears" inputmode="numeric" min="0"></label></div>
+<p class="hint">Diabetes-specific enhancers (Table 17). eGFR <60 comes from the CKD field.</p>
+<div class="cks"><label class="ck"><input type="checkbox" id="alb"> Albuminuria ≥30 mg/g</label><label class="ck"><input type="checkbox" id="retino"> Retinopathy</label><label class="ck"><input type="checkbox" id="neuro"> Neuropathy</label><label class="ck"><input type="checkbox" id="abi"> ABI <0.9</label></div></div>
+<div class="cks">
+<label class="ck"><input type="checkbox" id="htn"> Hypertension</label>
+<label class="ck"><input type="checkbox" id="smoker"> Current smoker</label>
+<label class="ck"><input type="checkbox" id="hiv"> HIV on stable ART</label>
+<label class="ck"><input type="checkbox" id="hefh"> Heterozygous FH (clinical or genetic)</label>
+<label class="ck"><input type="checkbox" id="otherRf"> Another ASCVD risk factor not listed</label>
+</div></fieldset>
+<fieldset><legend>Lipids and labs</legend>
+<p class="hint">Use untreated (baseline) values for eligibility; add on-treatment values to check goals.</p>
+<div class="g">
+<label class="f"><span><b>LDL-C</b> untreated</span><input type="number" id="ldl" inputmode="decimal"></label>
+<label class="f"><span><b>Non-HDL-C</b> untreated</span><input type="number" id="nonhdl" inputmode="decimal"></label>
+<label class="f"><span><b>Triglycerides</b></span><input type="number" id="tg" inputmode="decimal"></label>
+<label class="f"><span><b>Lp(a)</b></span><input type="number" id="lpa" inputmode="decimal"></label>
+<label class="f"><span><b>Lp(a) unit</b></span><select id="lpaU"><option value="nmol">nmol/L</option><option value="mgdl">mg/dL</option></select></label>
+<label class="f"><span><b>ApoB</b> untreated</span><input type="number" id="apob" inputmode="decimal"></label>
+<label class="f"><span><b>hsCRP</b></span><select id="crp"><option value="nm">Not measured</option><option value="lt2">Under 2 mg/L</option><option value="once">≥2 mg/L once</option><option value="twice">≥2 mg/L on 2 occasions</option></select></label>
+</div>
+<div class="g">
+<label class="f"><span><b>LDL-C on therapy</b></span><input type="number" id="curLdl" inputmode="decimal"></label>
+<label class="f"><span><b>Non-HDL-C on therapy</b></span><input type="number" id="curNh" inputmode="decimal"></label>
+<label class="f"><span><b>ApoB on therapy</b></span><input type="number" id="curApob" inputmode="decimal"></label>
+</div>
+<div class="cks"><label class="ck"><input type="checkbox" id="tgHigh"> TG persistently ≥175 nonfasting or ≥150 fasting</label></div>
+</fieldset>
+<fieldset><legend>Risk estimate and imaging</legend><div class="g">
+<label class="f"><span><b>PREVENT 10-y</b> ASCVD %</span><input type="number" id="p10" inputmode="decimal" step="0.1"></label>
+<label class="f"><span><b>PREVENT 30-y</b> ASCVD %</span><input type="number" id="p30" inputmode="decimal" step="0.1"></label>
+<label class="f"><span><b>CAC score</b> (AU)</span><input type="number" id="cac" inputmode="numeric" min="0"></label>
+<label class="f"><span><b>Incidental CAC</b> on CT</span><select id="inc"><option value="none">None reported</option><option value="mild">Mild</option><option value="modsev">Moderate to severe</option></select></label>
+</div>
+<div class="cks"><label class="ck"><input type="checkbox" id="cac75"> CAC ≥75th percentile for age, sex and race</label></div>
+</fieldset>
+<fieldset><legend>Risk enhancers (Table 13)</legend>
+<p class="hint">Lp(a) ≥125 nmol/L (≥50 mg/dL), hsCRP ≥2 twice, persistent TG and LDL-C 160-189 are counted from the lab fields.</p>
+<div class="cks">
+<label class="ck"><input type="checkbox" id="fhx"> Premature ASCVD in a parent or sibling (men <55, women <65)</label>
+<label class="ck"><input type="checkbox" id="ancestry"> Higher-risk ancestry (e.g., South Asian, Filipino)</label>
+<label class="ck"><input type="checkbox" id="inflam"> Chronic inflammatory disease (lupus, RA, psoriasis, HIV)</label>
+<label class="ck"><input type="checkbox" id="ckm"> CKM syndrome</label>
+<label class="ck"><input type="checkbox" id="repro"> Early menopause or adverse pregnancy outcome</label>
+<label class="ck"><input type="checkbox" id="prs"> High polygenic risk (if measured)</label>
+</div></fieldset>
+<button type="button" class="chip" id="clear">Clear all fields</button>
+</form>
+<aside class="res" id="result" aria-live="polite"><div class="hd" id="rHd"><small id="rBranch"></small><div class="v" id="rVerdict"></div><small id="rInt"></small></div><div class="bd" id="rBd"></div></aside>
+</div></div></section>
+
+<section class="band alt" id="algorithm"><div class="wrap">
+<h2>Who starts LDL-lowering therapy</h2>
+<p class="lede">Work down the list; the first group that fits sets the pathway. Everyone gets health behavior counseling (COR 1). Colours are the guideline's classes of recommendation.</p>
+<div class="flow">
+<div class="step"><div class="n">1</div><div class="q">Clinical ASCVD?<small>Check very high risk (Figure 10)</small></div><div class="act">
+<div><span class="cor c1">1</span><span><b>Very high risk:</b> high-intensity statin, ≥50% reduction, LDL-C &lt;55 and non-HDL-C &lt;85; add ezetimibe and/or PCSK9 mAb if not at goal. (4.2.6, Fig 11)</span></div>
+<div><span class="cor c1">1</span><span><b>Not very high risk:</b> high-intensity statin, ≥50%, LDL-C &lt;70 and non-HDL-C &lt;100. (4.2.6, Fig 12)</span></div>
+<div><span class="cor c2a">2a</span><span>Optional LDL-C &lt;55 by adding a nonstatin. With CKD 3+: goal &lt;55 (COR 1, 4.2.8.8).</span></div></div></div>
+<div class="step"><div class="n">2</div><div class="q">LDL-C ≥190 or heterozygous FH?<small>Don't use PREVENT or let CAC 0 defer therapy</small></div><div class="act">
+<div><span class="cor c1">1</span><span>Rule out secondary causes, then maximally tolerated statin. Cascade-screen relatives; genetic testing (2a). (4.2.4.3, Fig 7)</span></div>
+<div><span class="cor c1">1</span><span>Add ezetimibe, PCSK9 mAb or bempedoic acid to LDL-C &lt;100 (no FH, risk factors or CAC) or &lt;70 (with any of them).</span></div></div></div>
+<div class="step"><div class="n">3</div><div class="q">Diabetes, age 40-75?<small>Age 20-39 and over 75: see Figure 9</small></div><div class="act">
+<div><span class="cor c1">1</span><span>Moderate-intensity statin regardless of LDL-C: 30-49%, LDL-C &lt;100, non-HDL-C &lt;130, apoB &lt;90. (4.2.5)</span></div>
+<div><span class="cor c2a">2a</span><span>High-intensity, LDL-C &lt;70, if PREVENT ≥10% or multiple risk factors; Figure 1 also sets &lt;70 with diabetes-specific enhancers (Table 17).</span></div></div></div>
+<div class="step"><div class="n">4</div><div class="q">CKD stage 3-4 or HIV on ART, age 40-75?</div><div class="act">
+<div><span class="cor c1">1</span><span>Statin regardless of LDL-C. CKD: moderate statin ± ezetimibe (4.2.8.8). HIV: pitavastatin, rosuvastatin or pravastatin; check ART interactions (4.2.8.9, Table 22).</span></div></div></div>
+<div class="step"><div class="n">5</div><div class="q">Age 30-79, LDL-C 70-189?<small>Calculate PREVENT-ASCVD 10-y and 30-y risk, then talk benefit and risk (COR 1)</small></div><div class="act">
+<div><span class="cor c3">3</span><span>Untreated LDL-C &lt;70 and non-HDL-C &lt;100 with no other risk factors: no benefit from starting LLT. (4.2.3.7 rec 12)</span></div></div></div>
+</div>
+<div class="cols4" aria-label="PREVENT 10-year risk categories">
+<div class="col lo"><h3>Low</h3><div class="pc">&lt;3%</div><p><span class="cor c1">1</span> Lifestyle counseling.</p><p><span class="cor c2a">2a</span> Moderate statin if LDL-C 160-189 or 30-y risk ≥10% (age 30-59). Goal &lt;100.</p></div>
+<div class="col bo"><h3>Borderline</h3><div class="pc">3 to &lt;5%</div><p><span class="cor c2a">2a</span> Weigh risk enhancers. If starting: moderate statin, 30-49%, LDL-C &lt;100.</p><p><span class="cor c2a">2a</span> hsCRP ≥2 mg/L twice: high-intensity.</p></div>
+<div class="col in"><h3>Intermediate</h3><div class="pc">5 to &lt;10%</div><p><span class="cor c1">1</span> At least moderate statin, 30-49%; high-intensity toward the upper end.</p><p><span class="cor c2a">2a</span> Goal LDL-C &lt;100, non-HDL-C &lt;130.</p></div>
+<div class="col hi"><h3>High</h3><div class="pc">≥10%</div><p><span class="cor c1">1</span> High-intensity statin, ≥50%.</p><p><span class="cor c2a">2a</span> Goal LDL-C &lt;70, non-HDL-C &lt;100; add ezetimibe. <span class="cor c2b">2b</span> PCSK9 mAb or bempedoic acid.</p></div>
+</div>
+<div class="cpr"><div><b>Calculate</b>PREVENT-ASCVD 10-y risk (30-y for ages 30-59). Replaces the Pooled Cohort Equations. (4.2.3.2)</div><div><b>Personalize</b>Risk enhancers (Table 13) and reproductive markers (Table 14), mostly for borderline risk. (4.2.3.3-4.2.3.4)</div><div><b>Reclassify</b>CAC if still unsure at intermediate or select borderline risk: 0 may defer and repeat in 3-7 y (2a); &gt;0 start LLT (COR 1). (4.2.3.6)</div></div>
+<p class="hint" style="margin-top:12px">Outside ages 30-79: age 18-29 gets lifestyle advice, with early statin a judgment call for LDL-C ≥160 or strong family history (4.2.8.2). Over 75: decide on function and life expectancy; moderate statin may be reasonable with life expectancy ≥2.5 y (2b, 4.2.8.3).</p>
+</div></section>
+
+<section class="band" id="goals"><div class="wrap">
+<h2>Treatment goals (Figure 1)</h2>
+<p class="lede">Goals are back alongside percentage reduction: moderate-intensity aims for 30-49%, high-intensity for ≥50%. Judge response by both (3.5). LDL-C and non-HDL-C goals are levels at which to consider intensifying.</p>
+<div class="scroll"><table class="stack" id="goalTable">
+<thead><tr><th>Patient population</th><th class="gh">LDL-C &lt;100, non-HDL-C &lt;130</th><th class="gh">LDL-C &lt;70, non-HDL-C &lt;100</th><th class="gh">LDL-C &lt;55, non-HDL-C &lt;85</th></tr></thead>
+<tbody>
+<tr><th>Primary prevention</th><td>PREVENT &lt;10%; if TG 150-499, apoB &lt;90</td><td>PREVENT ≥10%; if TG 150-499, apoB &lt;70</td><td>Not applicable</td></tr>
+<tr><th>Severe hypercholesterolemia</th><td>Without FH, ASCVD risk factors or subclinical atherosclerosis</td><td>With FH, ASCVD risk factors or subclinical atherosclerosis</td><td>Severe hypercholesterolemia or HeFH with clinical ASCVD</td></tr>
+<tr><th>Diabetes</th><td>Without ASCVD risk factors or diabetes-specific modifiers; apoB &lt;90</td><td>With ASCVD risk factors or diabetes-specific enhancers; apoB &lt;70</td><td>Not applicable</td></tr>
+<tr><th>Subclinical atherosclerosis</th><td>CAC 1-99 AU and &lt;75th percentile</td><td>CAC 100-299 or ≥75th percentile; CAC 300-999 (optional &lt;55, apoB &lt;55)</td><td>CAC ≥1000 AU</td></tr>
+<tr><th>Hypertriglyceridemia</th><td>Under 50 y with no other risk enhancers</td><td>Clinical ASCVD not at very high risk (apoB &lt;70); age 40-75 with ≥1 ASCVD risk factor (apoB &lt;70)</td><td>Clinical ASCVD at very high risk (apoB &lt;55)</td></tr>
+<tr><th>Clinical ASCVD</th><td>Not applicable</td><td>Not at very high risk (optional &lt;55, non-HDL-C &lt;85, apoB &lt;55)</td><td>At very high risk (apoB &lt;55); with CKD</td></tr>
+</tbody></table></div>
+<p class="hint" style="margin-top:8px">Values in mg/dL. ApoB goals are optional and used once LDL-C and non-HDL-C goals are met (3.3).</p>
+</div></section>
+
+<section class="band alt" id="labs"><div class="wrap">
+<h2>When to order labs and imaging</h2>
+<div class="labs">
+<div class="lab"><h3>Lipid panel <span class="cor c1">1</span></h3><ul><li>Screen from age 19, at least every 5 y; more often with risk factors. Children once at 9-11 y; cascade screening from age 2 (2a). (3.1)</li><li>Nonfasting is fine unless TG are high. Estimate LDL-C with Martin/Hopkins or Sampson/NIH, not Friedewald. (3.2)</li><li>On therapy: 4-12 weeks after starting or changing, then every 6-12 months. (3.5)</li></ul></div>
+<div class="lab"><h3>Lp(a) <span class="cor c1">1</span></h3><ul><li>Measure once in every adult; it changes little over life. (3.4)</li><li>Report in nmol/L from an isoform-insensitive assay.</li><li>≥125 nmol/L (50 mg/dL) is a risk enhancer (~1.4-fold); ≥250 nmol/L is ≥2-fold.</li><li>High Lp(a), FH or premature ASCVD: test first-degree relatives (COR 1).</li><li>With ASCVD not at goal on max statin: add a PCSK9 mAb (COR 1, 4.2.10).</li></ul></div>
+<div class="lab"><h3>ApoB <span class="cor c2a">2a</span></h3><ul><li>On therapy, once LDL-C and non-HDL-C goals are met, to decide on further intensification: especially ASCVD, diabetes, CKM or TG ≥150, or low achieved LDL-C (&lt;70). (3.3)</li><li>Not on therapy: may help risk assessment or the start decision (2b).</li><li>Goals &lt;90, &lt;70 or &lt;55 by group. ApoB ≥120 is a risk enhancer; &gt;140 suggests severe hypercholesterolemia.</li></ul></div>
+<div class="lab"><h3>hsCRP <span class="cor c2a">2a</span></h3><ul><li>Most useful at borderline risk (3 to &lt;5%) when the decision is open.</li><li>≥2 mg/L on 2 occasions with no other cause: high-intensity statin can be useful (JUPITER). (4.2.3.3)</li><li>≥2 mg/L on more than 1 occasion counts as a risk enhancer.</li></ul></div>
+<div class="lab"><h3>CAC score <span class="cor c1">1</span></h3><ul><li>Intermediate or select borderline risk when the decision remains uncertain; men ≥40, women ≥45. (4.2.3.6)</li><li>CAC 0: deferring is reasonable if the patient prefers and there is no FH, LDL-C ≥190, diabetes over 40, current smoking or strong family history (2a); repeat in 3-7 y.</li><li>CAC &gt;0: start LLT, especially ≥100 or ≥75th percentile. Count incidental CAC on noncardiac CT.</li><li>Not indicated in FH.</li></ul></div>
+<div class="lab"><h3>Genetic testing and TG <span class="cor c2a">2a</span></h3><ul><li>LDL-C ≥190 with no secondary cause: panel-based FH genetic testing. (4.2.4.2)</li><li>TG ≥1000: refer to a dietitian (COR 1); TG 150-999 with CKM features: dietitian referral (2a). (4.1.6)</li><li>Dietary supplements to lower LDL-C or TG: not recommended (COR 3). (4.1.5)</li></ul></div>
+</div></div></section>
+
+<section class="band" id="tables"><div class="wrap">
+<h2>Reference tables</h2>
+<div class="two">
+<div><h3>Statin intensity (Table 6)</h3><div class="scroll"><table class="stack"><thead><tr><th>Intensity</th><th>LDL-C drop</th><th>Statins and daily doses</th></tr></thead><tbody>
+<tr><th>High</th><td>≥50%</td><td>Atorvastatin 40-80 mg; rosuvastatin 20-40 mg</td></tr>
+<tr><th>Moderate</th><td>30-49%</td><td>Atorvastatin 10-20 mg; rosuvastatin 5-10 mg; simvastatin 20-40 mg; pravastatin 40-80 mg; lovastatin 40-80 mg; pitavastatin 1-4 mg; fluvastatin XL 80 mg or 40 mg twice daily</td></tr>
+<tr><th>Low</th><td>&lt;30%</td><td>Simvastatin 10 mg; pravastatin 10-20 mg; lovastatin 20 mg; fluvastatin 20-40 mg</td></tr></tbody></table></div>
+<h3 style="margin-top:20px">Very high risk with ASCVD (Figure 10)</h3>
+<p><b>≥2 major events, or 1 major event plus ≥2 high-risk conditions.</b></p>
+<p><b>Major events:</b> ACS in the past 12 months; MI other than that ACS; ischemic stroke; symptomatic PAD.</p>
+<p><b>High-risk conditions:</b> age ≥65; CABG or PCI; current smoking; diabetes; heart failure; hypertension; LDL-C ≥100 on maximally tolerated statin plus ezetimibe.</p>
+<h3 style="margin-top:20px">Lp(a) and relative ASCVD risk (Table 4)</h3>
+<div class="scroll"><table><thead><tr><th>Lp(a)</th><th>Risk vs median</th></tr></thead><tbody><tr><td>&lt;75 nmol/L</td><td>Reference</td></tr><tr><td>75-124 nmol/L</td><td>1.2-fold</td></tr><tr><td>125 nmol/L (50 mg/dL)</td><td>1.4-fold</td></tr><tr><td>250 nmol/L (100 mg/dL)</td><td>2-fold</td></tr><tr><td>350 nmol/L</td><td>3-fold</td></tr><tr><td>430 nmol/L</td><td>4-fold</td></tr></tbody></table></div>
+</div>
+<div><h3>Risk enhancers (Table 13)</h3><ul>
+<li>Premature ASCVD in a parent or sibling (men &lt;55, women &lt;65)</li><li>Higher-risk ancestry (e.g., South Asian, Filipino)</li><li>High polygenic risk, if measured</li><li>Chronic inflammatory disease (lupus, RA, psoriasis, inflammatory arthritis)</li><li>Lp(a) ≥125 nmol/L or ≥50 mg/dL</li><li>hsCRP ≥2 mg/L on more than 1 occasion</li><li>TG persistently ≥175 nonfasting or ≥150 fasting</li><li>CKM syndrome</li><li>LDL-C persistently 160-189, non-HDL-C 190-219, or apoB ≥120</li><li>Reproductive markers: menopause before 45, preeclampsia, gestational diabetes or hypertension, preterm delivery</li></ul>
+<h3 style="margin-top:20px">Diabetes-specific enhancers (Table 17)</h3><ul><li>Type 2 for ≥10 y, or type 1 for ≥20 y</li><li>Albuminuria ≥30 µg/mg creatinine</li><li>eGFR &lt;60</li><li>Retinopathy</li><li>Neuropathy</li><li>ABI &lt;0.9</li></ul>
+<h3 style="margin-top:20px">Adding nonstatins</h3><p>Ezetimibe first in most primary prevention. PCSK9 mAb (evolocumab, alirocumab) or bempedoic acid next; inclisiran is a second-line PCSK9 option while outcome trials are pending. In ASCVD at very high risk, ezetimibe and/or PCSK9 mAb are COR 1.</p></div>
+</div></div></section>
+
+<section class="band alt" id="reading"><div class="wrap">
+<h2>How this tool reads the guideline</h2>
+<p class="lede">Where the text leaves room, the calculator takes the reading below. Each one is flagged in its result.</p>
+<div class="labs">
+<div class="lab"><ul>
+<li><b>Several rules can apply.</b> The calculator lists every rule that fired and shows the strictest goal and highest intensity among them.</li>
+<li><b>"Higher end" of intermediate risk</b> has no cut point in the guideline; the tool says "at least moderate, high-intensity toward the upper end."</li>
+<li><b>Age 76-79.</b> PREVENT and Section 4.2.3.7 cover 30-79, and the older-adult advice (over 75) is added as a caution.</li>
+</ul></div>
+<div class="lab"><ul>
+<li><b>HIV, and CKD 3-4 without ASCVD,</b> have no goal of their own. The tool uses the Figure 1 primary prevention row: &lt;70 if PREVENT ≥10%, otherwise &lt;100.</li>
+<li><b>Multiple risk factors</b> in diabetes isn't defined. The tool counts hypertension, smoking, family history, CKD and "another risk factor"; two or more is multiple. One or more counts as "additional risk factors" for LDL-C ≥190.</li>
+<li><b>HeFH with LDL-C under 190</b> uses the Figure 1 FH row (goal &lt;70).</li>
+</ul></div>
+<div class="lab"><ul>
+<li><b>Very high risk</b> uses age ≥65 (Figure 10 and Definitions; one passage says &gt;65).</li>
+<li><b>Adding ezetimibe or PCSK9 mAb at very high risk</b> is COR 1 in the 4.2.6 box (Table 1 lists 2a); the tool follows the box.</li>
+<li><b>Diabetes-specific enhancers</b> raise the goal to &lt;70 per Figure 1; Figure 9 itself only moves to high intensity for PREVENT ≥10% or multiple risk factors.</li>
+<li><b>Path to goal</b> is not in the guideline. It applies typical average reductions (moderate statin 30%, high 50%, ezetimibe about 20% more, PCSK9 mAb about 50% more) to untreated LDL-C, to show which step is likely needed.</li>
+<li><b>Lp(a) in mg/dL</b> uses the ≥50 mg/dL cut point; unit conversion depends on the assay, so nmol/L is preferred.</li>
+</ul></div>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p><b>Decision support only.</b> This tool summarizes guideline recommendations and does not replace clinical judgment or a benefit-risk discussion with the patient. Check doses, interactions and contraindications before prescribing.</p>
+<p>Source: Blumenthal RS, et al. 2026 ACC/AHA/multisociety guideline on the management of dyslipidemia. <i>Circulation</i>. 2026;153:e1154-e1276. <a href="https://doi.org/10.1161/CIR.0000000000001423">doi:10.1161/CIR.0000000000001423</a>. PREVENT risk: AHA PREVENT calculator. Example patients are made up for teaching.</p>
+</div></footer>
+
+<script>
+// Decision engine: 2026 ACC/AHA Dyslipidemia Guideline (Blumenthal et al, Circulation 2026;153:e1154-e1276)
+const INT = ["", "moderate-intensity", "moderate- to high-intensity", "high-intensity", "maximally tolerated (high-intensity)"];
+function evaluate(p) {
+  const R = { fired: [], opt: [], tests: [], notes: [], need: [] };
+  const add = (o) => { R.fired.push(o); return o; };
+  const has = (v) => v !== null && v !== undefined && !Number.isNaN(v);
+  const age = p.age, ldl = p.ldl, nh = p.nonhdl;
+  if (!has(age)) { R.need.push("Enter age."); return finish(R, p); }
+  if (age < 18) {
+    R.scope = "Children and adolescents are outside this tool. See Section 4.2.8.1 (screen at 9 to 11 y; FH genetic testing 2a).";
+    return finish(R, p);
+  }
+  if (!has(ldl)) R.need.push("Enter untreated LDL-C.");
+  if (has(ldl) && has(nh) && nh < ldl) R.need.push("Untreated non-HDL-C is lower than LDL-C. Non-HDL-C includes LDL-C, so check both values.");
+  if (has(p.curLdl) && has(p.curNh) && p.curNh < p.curLdl) R.need.push("On-therapy non-HDL-C is lower than LDL-C; check both values.");
+  if (has(p.p10) && has(p.p30) && p.p30 < p.p10) R.need.push("The 30-year risk is lower than the 10-year risk; check the PREVENT values.");
+  if ((has(p.p10) && (p.p10 < 0 || p.p10 > 100)) || (has(p.p30) && (p.p30 < 0 || p.p30 > 100))) R.need.push("PREVENT risk should be a percentage from 0 to 100.");
+  const lpaHi = has(p.lpa) && p.lpa >= (p.lpaU === "mgdl" ? 50 : 125);
+  const lpaTxt = has(p.lpa) ? "Lp(a) " + p.lpa + (p.lpaU === "mgdl" ? " mg/dL" : " nmol/L") : "";
+  if (has(p.lpa) && p.lpaU === "mgdl") R.notes.push({ cor: "read", txt: "Lp(a) entered in mg/dL: the tool uses ≥50 mg/dL as the enhancer cut point. Conversion to nmol/L depends on the assay; nmol/L from an isoform-insensitive assay is preferred.", sec: "3.4; Table 4" });
+  // Risk enhancers (Table 13)
+  const enh = [];
+  if (p.fhx) enh.push("Family history of premature ASCVD");
+  if (p.ancestry) enh.push("Higher-risk ancestry");
+  if (p.prs) enh.push("High polygenic risk");
+  if (p.inflam) enh.push("Chronic inflammatory disease");
+  if (lpaHi) enh.push(lpaTxt);
+  if (p.crp === "twice") enh.push("hsCRP ≥2 mg/L on >1 occasion");
+  if (p.tgHigh) enh.push("Persistently elevated TG");
+  if (p.ckm) enh.push("CKM syndrome");
+  if ((has(ldl) && ldl >= 160 && ldl < 190) || (has(nh) && nh >= 190 && nh < 220) || (has(p.apob) && p.apob >= 120 && p.apob < 140))
+    enh.push("LDL-C 160-189, non-HDL-C 190-219 or apoB ≥120");
+  if (p.repro) enh.push("Reproductive risk marker");
+  R.enh = enh;
+  // Diabetes-specific risk enhancers (Table 17)
+  const dmEnh = [];
+  if (p.dm !== "none") {
+    if (has(p.dmYears) && ((p.dm === "t2" && p.dmYears >= 10) || (p.dm === "t1" && p.dmYears >= 20))) dmEnh.push("long duration");
+    if (p.alb) dmEnh.push("albuminuria ≥30 mg/g");
+    if (p.ckd !== "none") dmEnh.push("eGFR <60");
+    if (p.retino) dmEnh.push("retinopathy");
+    if (p.neuro) dmEnh.push("neuropathy");
+    if (p.abi) dmEnh.push("ABI <0.9");
+  }
+  R.dmEnh = dmEnh;
+  const rfCount = (p.htn ? 1 : 0) + (p.smoker ? 1 : 0) + (p.fhx ? 1 : 0) + (p.ckd !== "none" ? 1 : 0) + (p.otherRf ? 1 : 0);
+  R.rfCount = rfCount;
+  const p10 = p.p10, p30 = p.p30;
+  const cat = has(p10) ? (p10 < 3 ? "low" : p10 < 5 ? "borderline" : p10 < 10 ? "intermediate" : "high") : null;
+  R.cat = cat;
+  const prevGoal = () => (has(p10) && p10 >= 10)
+    ? { ldl: 70, nh: 100, apob: 70, note: "Figure 1 primary prevention row, PREVENT ≥10%" }
+    : { ldl: 100, nh: 130, apob: (p.tgHigh ? 90 : null), note: has(p10) ? "Figure 1 primary prevention row, PREVENT <10%" : "Figure 1 primary prevention row; enter PREVENT to refine" };
+
+  if (p.lifeExp1) R.notes.push({ cor: "2b", txt: "Life expectancy under 1 year: it may be reasonable not to start, or to stop, LDL-lowering therapy.", sec: "4.2.3.7 rec 11; 4.2.8.3 rec 3" });
+
+  if (p.ascvd) {
+    R.branch = "Secondary prevention";
+    const majors = [p.acs12, p.mi, p.stroke, p.pad].filter(Boolean).length;
+    const hr = [age >= 65, p.cabg, p.smoker, p.dm !== "none", p.hf, p.htn, p.ldlDespite].filter(Boolean).length;
+    const vhr = majors >= 2 || (majors === 1 && hr >= 2);
+    R.vhr = vhr; R.majors = majors; R.hr = hr;
+    if (vhr) {
+      add({ lvl: 4, cor: "1", int: 3, ldl: 55, nh: 85, apob: 55, pct: 50, sec: "4.2.6 recs 4-5; Fig 10, 11",
+        txt: `Clinical ASCVD at very high risk (${majors} major event${majors === 1 ? "" : "s"}, ${hr} high-risk condition${hr === 1 ? "" : "s"}): high-intensity statin for ≥50% reduction and LDL-C <55. If not at goal, add ezetimibe and/or a PCSK9 mAb (COR 1); bempedoic acid or inclisiran are 2a options.` });
+    } else {
+      add({ lvl: 4, cor: "1", int: 3, ldl: 70, nh: 100, pct: 50, sec: "4.2.6 recs 1-2; Fig 10, 12",
+        txt: `Clinical ASCVD, not at very high risk (${majors} major event${majors === 1 ? "" : "s"}, ${hr} high-risk condition${hr === 1 ? "" : "s"}): high-intensity statin for ≥50% reduction and LDL-C <70. Ezetimibe, PCSK9 mAb or bempedoic acid if not at goal (2a).` });
+      R.opt.push({ cor: "2a", ldl: 55, nh: 85, apob: 55, txt: "Optional stricter goal: LDL-C <55, non-HDL-C <85, apoB <55, by adding a nonstatin.", sec: "4.2.6 rec 3; Fig 1" });
+    }
+    if (p.ckd === "34") add({ lvl: 4, cor: "1", int: 3, ldl: 55, nh: 85, pct: 50, sec: "4.2.8.8 rec 2",
+      txt: "CKD stage 3 or higher with clinical ASCVD: high-intensity statin, with ezetimibe and/or PCSK9 mAb as needed, to LDL-C <55." });
+    if (p.ckd === "dial") R.notes.push({ cor: "2b", txt: "On dialysis: starting a statin has not shown benefit; continuing an existing statin may be reasonable. Individualize.", sec: "4.2.8.8 rec 3" });
+    if (has(ldl) && ldl >= 190) add({ lvl: 4, cor: "1", int: 4, ldl: 55, nh: 85, apob: 55, sec: "4.2.4.3; Fig 7",
+      txt: "LDL-C ≥190 with clinical ASCVD: maximally tolerated statin, then ezetimibe, PCSK9 mAb or bempedoic acid to LDL-C <55." });
+    if (lpaHi) R.notes.push({ cor: "1", txt: `${lpaTxt} with ASCVD:`.replace(/^Lp\(a\)/, "Elevated Lp(a),") + " if not at goal on maximally tolerated statin, add a PCSK9 mAb with proven outcome benefit.", sec: "4.2.10" });
+    if (p.tgHigh || (has(p.tg) && p.tg >= 150 && p.tg < 1000)) R.notes.push({ cor: "1", txt: "ASCVD with TG 150-999 and LDL-C ≥55 on maximally tolerated statin: intensify LDL-lowering therapy.", sec: "4.2.9" });
+  } else {
+    R.branch = "Primary prevention";
+    const severe = (has(ldl) && ldl >= 190) || p.hefh;
+    const subcl = (has(p.cac) && p.cac > 0) || p.inc !== "none";
+    if (severe) {
+      R.branch = "Severe hypercholesterolemia";
+      add({ lvl: 4, cor: "1", int: 4, sec: "4.2.4.3 recs 1-2; Fig 7",
+        txt: `${has(ldl) && ldl >= 190 ? "LDL-C ≥190" : "Heterozygous FH"}: rule out secondary causes, then maximally tolerated statin.` });
+      if (p.hefh || rfCount > 0 || subcl) {
+        const why = [p.hefh && "HeFH", rfCount > 0 && "additional ASCVD risk factors", subcl && "coronary calcium"].filter(Boolean).join(", ");
+        add({ lvl: 4, cor: "1", int: 4, ldl: 70, nh: 100, sec: "4.2.4.3 rec 4; Fig 1, 7",
+          txt: `With ${why}: add ezetimibe, PCSK9 mAb and/or bempedoic acid as needed to reach LDL-C <70 and non-HDL-C <100.` });
+      } else {
+        add({ lvl: 4, cor: "1", int: 4, ldl: 100, nh: 130, sec: "4.2.4.3 rec 3; Fig 1, 7",
+          txt: "Without HeFH, additional risk factors or coronary calcium: add ezetimibe, PCSK9 mAb and/or bempedoic acid as needed to reach LDL-C <100 and non-HDL-C <130." });
+      }
+      R.notes.push({ cor: "3", txt: "PREVENT is for untreated LDL-C 70-189 only, and population risk tools should not be used in HeFH. A CAC of 0 should not be used to defer statin therapy in FH or LDL-C ≥190.", sec: "4.2.4.1; 4.2.3.6 text" });
+      R.tests.push({ cor: "2a", txt: "Panel-based genetic testing for FH (LDL-C ≥190 without a secondary cause); cascade lipid screening of first-degree relatives (COR 1).", sec: "4.2.4.2; Fig 7" });
+      if (p.hefh && has(ldl) && ldl < 190) R.notes.push({ cor: "read", txt: "HeFH entered with LDL-C under 190: the tool uses the Figure 1 severe hypercholesterolemia row for FH (goal <70).", sec: "Fig 1" });
+    }
+    // Diabetes (4.2.5)
+    if (p.dm !== "none") {
+      if (age >= 40 && age <= 75) {
+        add({ lvl: 4, cor: "1", int: 1, ldl: 100, nh: 130, apob: 90, pct: 30, sec: "4.2.5 rec 1; Fig 9",
+          txt: "Diabetes, age 40-75: moderate-intensity statin regardless of LDL-C, for 30-49% reduction and LDL-C <100." });
+        if ((has(p10) && p10 >= 10) || rfCount >= 2) {
+          add({ lvl: 3, cor: "2a", int: 3, ldl: 70, nh: 100, apob: 70, pct: 50, sec: "4.2.5 rec 2; Fig 9",
+            txt: `Diabetes with ${has(p10) && p10 >= 10 ? "PREVENT ≥10%" : "multiple ASCVD risk factors"}: high-intensity statin is reasonable, for ≥50% reduction and LDL-C <70.` });
+        } else if (dmEnh.length) {
+          add({ lvl: 3, cor: "Fig 1", int: 3, ldl: 70, nh: 100, apob: 70, pct: 50, sec: "Fig 1; 4.2.5 text; Table 17",
+            txt: `Diabetes-specific risk enhancer (${dmEnh.join(", ")}): Figure 1 goal LDL-C <70; the text supports high-intensity statin as these develop.` });
+        }
+      } else if (age < 40) {
+        if (dmEnh.length) add({ lvl: 2, cor: "2b", int: 1, ldl: 70, nh: 100, apob: 70, sec: "Fig 9; Fig 1; Table 17",
+          txt: `Diabetes, age 20-39, with diabetes-specific risk enhancer (${dmEnh.join(", ")}): moderate-intensity statin may be considered.` });
+        else if (age >= 30 && ((has(p10) && p10 >= 3) || (has(p30) && p30 >= 10))) add({ lvl: 3, cor: "2a", int: 1, ldl: 100, nh: 130, apob: 90, pct: 30, sec: "Fig 9",
+          txt: "Diabetes, age 30-39, PREVENT 10-y ≥3% or 30-y ≥10%: moderate-intensity statin is reasonable." });
+        else add({ lvl: 1, cor: "1", sec: "Fig 9", txt: "Diabetes, age under 40, no diabetes-specific enhancers and low PREVENT risk: healthy behavior counseling." });
+      } else {
+        add({ lvl: 2, cor: "2b", int: 1, ldl: 100, nh: 130, sec: "Fig 9; 4.2.8.3",
+          txt: "Diabetes, age over 75: benefit-risk discussion (COR 1); moderate-intensity statin may be reasonable." });
+      }
+      if (has(p.tg) && p.tg >= 150 && p.tg <= 500 && age >= 50) R.notes.push({ cor: "2b", txt: "If LDL-C is under 100 on statin with TG 150-500: icosapent ethyl may be added.", sec: "Fig 9; 4.2.9" });
+    }
+    const inRange = has(ldl) && ldl >= 70 && ldl < 190;
+    if (p.ckd === "34" && age >= 40 && age <= 75 && inRange) {
+      const g = prevGoal();
+      add({ lvl: 4, cor: "1", int: 1, ldl: g.ldl, nh: g.nh, apob: g.apob, pct: 30, sec: "4.2.8.8 rec 1; goal from Fig 1",
+        txt: `CKD stage 3-4, age 40-75: moderate-intensity statin, or moderate statin plus ezetimibe. No CKD-specific goal without ASCVD; goal shown is the ${g.note}.` });
+    }
+    if (p.ckd === "dial") R.notes.push({ cor: "2b", txt: "On dialysis: starting a statin has not shown benefit; continuing an existing statin may be reasonable.", sec: "4.2.8.8 rec 3" });
+    if (p.hiv && age >= 40 && age <= 75) {
+      const g = prevGoal();
+      add({ lvl: 4, cor: "1", int: 1, ldl: g.ldl, nh: g.nh, apob: g.apob, pct: 30, sec: "4.2.8.9; goal from Fig 1",
+        txt: `HIV on stable ART, age 40-75: statin regardless of LDL-C (REPRIEVE: pitavastatin 4 mg). Prefer pitavastatin, rosuvastatin or pravastatin and check ART interactions (Table 22). No HIV-specific goal; goal shown is the ${g.note}.` });
+    }
+    // Subclinical atherosclerosis (4.2.7)
+    const cacAge = (p.sex === "M" && age >= 40) || (p.sex === "F" && age >= 45);
+    if (has(p.cac) && p.cac > 0) {
+      if (p.cac >= 1000) add({ lvl: 4, cor: "1", int: 3, ldl: 55, nh: 85, apob: 55, pct: 50, sec: "4.2.7 rec 1; Fig 13", txt: `CAC ${p.cac} AU (≥1000): LDL-lowering therapy, statin first, for ≥50% reduction and LDL-C <55.` });
+      else if (p.cac >= 300) {
+        add({ lvl: 4, cor: "1", int: 3, ldl: 70, nh: 100, apob: 70, pct: 50, sec: "4.2.7 rec 2; Fig 13", txt: `CAC ${p.cac} AU (300-999): LDL-lowering therapy, statin first, for ≥50% reduction and LDL-C <70.` });
+        R.opt.push({ cor: "2a", ldl: 55, nh: 85, apob: 55, txt: "Optional stricter goal for CAC 300-999: LDL-C <55, non-HDL-C <85, apoB <55.", sec: "4.2.7 rec 5; Fig 13" });
+      } else if (p.cac >= 100 || p.cac75) add({ lvl: 4, cor: "1", int: 3, ldl: 70, nh: 100, apob: 70, pct: 50, sec: "4.2.7 rec 3; 4.2.3.6 rec 3; Fig 13", txt: `CAC ${p.cac} AU${p.cac75 ? " at ≥75th percentile" : " (100-299)"}: LDL-lowering therapy, statin first, for LDL-C <70.` });
+      else add({ lvl: 4, cor: "2a / 1", int: 1, ldl: 100, nh: 130, pct: 30, sec: "4.2.7 rec 4; 4.2.3.6 rec 3; Fig 13", txt: `CAC ${p.cac} AU (1-99, under 75th percentile): start LLT (COR 1 when risk is borderline or intermediate); moderate-intensity statin is reasonable for LDL-C <100.` });
+      if (!cacAge) R.notes.push({ cor: "read", txt: "CAC recommendations are written for men ≥40 and women ≥45.", sec: "4.2.7" });
+    }
+    if (p.inc === "mild") add({ lvl: 3, cor: "2a", int: 1, ldl: 100, nh: 130, pct: 30, sec: "4.2.7 rec 6; 4.2.3.6 rec 5", txt: "Mild incidental coronary calcium on noncardiac CT: moderate-intensity statin is reasonable, LDL-C <100." });
+    if (p.inc === "modsev") add({ lvl: 3, cor: "2a", int: 3, ldl: 70, nh: 100, pct: 50, sec: "4.2.7 rec 6; 4.2.3.6 rec 5", txt: "Moderate to severe incidental coronary calcium on noncardiac CT: high-intensity statin is reasonable, LDL-C <70." });
+    // PREVENT pathway (4.2.3.7, Fig 6)
+    if (!severe && age >= 30 && age <= 79 && inRange && !(p.dm !== "none" && age >= 40 && age <= 75)) {
+      if (!has(p10)) R.need.push("Enter the PREVENT-ASCVD 10-year risk.");
+      else {
+        let r;
+        if (cat === "low") {
+          if (ldl >= 160 || (age <= 59 && has(p30) && p30 >= 10))
+            r = add({ lvl: 3, cor: "2a", int: 1, ldl: 100, nh: 130, pct: 30, sec: "4.2.3.7 rec 3; Fig 6", txt: `Low 10-y risk (${p10}%) but ${ldl >= 160 ? "LDL-C 160-189" : "30-y risk ≥10%"}: moderate-intensity statin is reasonable to reduce cumulative exposure.` });
+          else {
+            r = add({ lvl: 1, cor: "1", sec: "4.2.3.7 rec 2; Fig 6", txt: `Low 10-y risk (${p10}%)${age <= 59 && !has(p30) ? "; enter the 30-y risk to check the 30-y branch" : ""}: health behavior counseling.` });
+          }
+        } else if (cat === "borderline") {
+          if (p.crp === "twice") r = add({ lvl: 3, cor: "2a", int: 3, ldl: 100, nh: 130, pct: 50, sec: "4.2.3.3 rec 2 (JUPITER)", txt: `Borderline risk (${p10}%) with hsCRP ≥2 mg/L twice and no other cause: high-intensity statin can be useful.` });
+          else if (enh.length) r = add({ lvl: 3, cor: "2a", int: 1, ldl: 100, nh: 130, pct: 30, sec: "4.2.3.3 rec 1; 4.2.3.7 recs 4, 6", txt: `Borderline risk (${p10}%) with risk enhancer${enh.length > 1 ? "s" : ""} (${enh.join("; ")}): enhancers favor starting; moderate-intensity statin is reasonable for 30-49% reduction and LDL-C <100.` });
+          else r = add({ lvl: 2, cor: "2a", int: 1, ldl: 100, nh: 130, pct: 30, sec: "4.2.3.7 recs 4, 6; Fig 6", txt: `Borderline risk (${p10}%), no risk enhancers entered: decide with the patient. If starting, moderate-intensity statin for 30-49% reduction and LDL-C <100.` });
+        } else if (cat === "intermediate") {
+          r = add({ lvl: 4, cor: "1", int: 2, ldl: 100, nh: 130, pct: 30, sec: "4.2.3.7 recs 5-6; Fig 6", txt: `Intermediate risk (${p10}%): at least moderate-intensity statin for 30-49% reduction; high-intensity is beneficial toward the upper end of the range. Goal LDL-C <100 (2a).` });
+        } else {
+          r = add({ lvl: 4, cor: "1", int: 3, ldl: 70, nh: 100, apob: 70, pct: 50, sec: "4.2.3.7 recs 7-10; Fig 6", txt: `High risk (${p10}%): high-intensity statin for ≥50% reduction. Goal LDL-C <70 (2a); add ezetimibe if not at goal (2a), then PCSK9 mAb or bempedoic acid (2b).` });
+        }
+        if (cat === "borderline" || cat === "intermediate") {
+          const exc = [ (has(ldl) && ldl >= 190) && "LDL-C ≥190", (p.dm !== "none" && age > 40) && "diabetes over 40", p.smoker && "current smoking", p.fhx && "strong family history of premature ASCVD" ].filter(Boolean);
+          if (has(p.cac) && p.cac === 0) {
+            if (exc.length) R.notes.push({ cor: "read", txt: `CAC is 0, but ${exc.join(" and ")} means CAC 0 should not be used to defer therapy.`, sec: "4.2.3.6 rec 2" });
+            else { r.lvl = 1; r.int = 0; r.ldl = r.nh = r.apob = r.pct = undefined; r.cor = "2a"; r.sec = "4.2.3.6 rec 2; Fig 6"; r.txt = `${cat === "borderline" ? "Borderline" : "Intermediate"} risk (${p10}%) with CAC 0 and no higher-risk conditions: if the patient prefers, it is reasonable to defer LLT, focus on lifestyle, and repeat CAC in 3-7 years.`; }
+          } else if (!has(p.cac) && cacAge) {
+            R.tests.push({ cor: "1", txt: "If the decision is uncertain: CAC score to withhold, postpone or start therapy.", sec: "4.2.3.6 rec 1" });
+          }
+          if (cat === "borderline" && (p.crp === "nm" || !p.crp)) R.tests.push({ cor: "2a", txt: "hsCRP can help personalize borderline risk; ≥2 mg/L on 2 occasions with no other cause supports high-intensity statin.", sec: "4.2.3.3 rec 2" });
+        }
+        if (age > 75) R.notes.push({ cor: "2b", txt: "Over 75: base the decision on function, frailty, polypharmacy and life expectancy (≥2.5 y), not age alone. CAC 0 or 1-10 may support avoiding LLT.", sec: "4.2.8.3 recs 1, 2, 4" });
+      }
+    }
+    if (!severe && p.dm === "none" && age >= 18 && age < 30) {
+      add({ lvl: 1, cor: "1", sec: "4.2.8.2", txt: "Age 18-29: PREVENT does not apply. Diet, activity and weight recommendations to lower lifetime exposure." });
+      if ((has(ldl) && ldl >= 160) || p.fhx) add({ lvl: 2, cor: "judgment", int: 1, ldl: 100, nh: 130, sec: "Take-home 1; 4.2.8.2 text", txt: `${has(ldl) && ldl >= 160 ? "LDL-C ≥160" : "Strong family history of premature ASCVD"} in a young adult: early statin can be considered by clinical judgment and patient preference; no outcome RCTs at this age. Goal shown is the Figure 1 primary prevention row.` });
+    }
+    if (!severe && p.dm === "none" && age >= 80) {
+      add({ lvl: 2, cor: "2b", int: 1, ldl: 100, nh: 130, sec: "4.2.8.3 recs 1, 2, 4", txt: "Over 79: PREVENT does not apply. If life expectancy is at least 2.5 y, moderate-intensity statin may be reasonable after discussion; CAC 0 or 1-10 can support avoiding LLT." });
+    }
+    if (!severe && has(ldl) && ldl < 70 && (!has(nh) || nh < 100) && rfCount === 0 && !enh.length && !R.fired.some(f => f.lvl >= 2)) {
+      add({ lvl: 0, cor: "3: No Benefit", sec: "4.2.3.7 rec 12", txt: "Untreated LDL-C <70 and non-HDL-C <100 without other risk factors: starting LLT for primary prevention is unlikely to reduce risk." });
+    }
+    if (has(p.tg) && p.tg >= 150 && p.tg < 500 && p.dm === "none" && age >= 40 && age <= 75 && !severe)
+      R.notes.push({ cor: "1", txt: "Persistent fasting TG 150-499 without diabetes: manage secondary causes, use PREVENT for a benefit-risk talk on statin. Figure 1 also lists an apoB goal <70 at age 40-75 with ≥1 ASCVD risk factor.", sec: "4.2.9; Fig 16; Fig 1" });
+  }
+  // Triglycerides (both branches)
+  if (has(p.tg) && p.tg >= 1000) R.notes.push({ cor: "1", txt: "Fasting TG ≥1000: refer to a registered dietitian; treat to lower pancreatitis risk (Figure 17).", sec: "4.1.6; 4.2.9" });
+  else if (has(p.tg) && p.tg >= 500) R.notes.push({ cor: "1", txt: "TG ≥500: address secondary causes; statin remains first line for ASCVD risk; add TG-lowering therapy to lower pancreatitis risk (Figure 17).", sec: "4.2.9; Fig 17" });
+  // Tests (Section 3)
+  if (!has(p.lpa)) R.tests.unshift({ cor: "1", txt: "Lp(a) once in every adult (nmol/L, isoform-insensitive assay). ≥125 nmol/L is a risk enhancer.", sec: "3.4 recs 1, 3" });
+  return finish(R, p);
+}
+function finish(R, p) {
+  const act = R.fired.filter(f => f.lvl >= 2);
+  const top = R.fired.reduce((m, f) => Math.max(m, f.lvl), -1);
+  R.level = top;
+  const pick = (k, fn) => { const v = act.map(f => f[k]).filter(x => x !== undefined && x !== null); return v.length ? fn(...v) : null; };
+  R.goal = { ldl: pick("ldl", Math.min), nh: pick("nh", Math.min), apob: pick("apob", Math.min), pct: pick("pct", Math.max) };
+  R.int = pick("int", Math.max) || 0;
+  R.verdict = R.scope ? "Outside this tool" : top === 4 ? "Statin recommended" : top === 3 ? "Statin reasonable" : top === 2 ? "Consider after a benefit-risk talk" : top === 1 ? "Lifestyle first; no statin indicated now" : top === 0 ? "Statin not expected to help" : "Need more information";
+  // Status vs goal
+  const has = (v) => v !== null && v !== undefined && !Number.isNaN(v);
+  if (has(p.curLdl) && R.goal.ldl) {
+    const red = has(p.ldl) && p.ldl > 0 ? Math.round((1 - p.curLdl / p.ldl) * 100) : null;
+    const ldlOk = p.curLdl < R.goal.ldl, nhOk = !has(p.curNh) || !R.goal.nh || p.curNh < R.goal.nh, pctOk = red === null || !R.goal.pct || red >= R.goal.pct;
+    R.status = { red, ldlOk, nhOk, pctOk, ok: ldlOk && nhOk && pctOk };
+    if (R.status.ok && R.goal.apob) {
+      if (has(p.curApob)) R.status.apobOk = p.curApob < R.goal.apob;
+      else R.tests.push({ cor: "2a", txt: `At LDL-C and non-HDL-C goal: apoB is reasonable to decide on further intensification (goal <${R.goal.apob}), especially with ASCVD, diabetes, CKM or TG ≥150.`, sec: "3.3 rec 1" });
+    }
+  }
+  if (R.level >= 2) R.tests.push({ cor: "1", txt: "Lipid panel 4-12 weeks after starting or changing therapy, then every 6-12 months. Use Martin/Hopkins or Sampson LDL-C.", sec: "3.5; 3.2" });
+  return R;
+}
+
+
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const NUMS = ["age", "dmYears", "ldl", "nonhdl", "tg", "lpa", "apob", "curLdl", "curNh", "curApob", "p10", "p30", "cac"];
+const SELS = ["sex", "dm", "ckd", "crp", "inc", "lpaU"];
+const CKS = ["ascvd", "lifeExp1", "acs12", "mi", "stroke", "pad", "cabg", "hf", "ldlDespite", "alb", "retino", "neuro", "abi", "htn", "smoker", "hiv", "hefh", "otherRf", "tgHigh", "cac75", "fhx", "ancestry", "inflam", "ckm", "repro", "prs"];
+const EXAMPLES = [
+  { name: "55 M, PREVENT 7.2%", v: { age: 55, sex: "M", ldl: 142, nonhdl: 170, tg: 140, p10: 7.2, p30: 22, htn: true, lpa: 40 } },
+  { name: "48 F borderline, high Lp(a) and hsCRP", v: { age: 48, sex: "F", ldl: 130, nonhdl: 155, p10: 4.1, lpa: 180, crp: "twice" } },
+  { name: "62 M, MI and recent ACS", v: { age: 62, sex: "M", ascvd: true, mi: true, acs12: true, htn: true, ldl: 120, curLdl: 68, curNh: 95, lpa: 60 } },
+  { name: "45 F, type 2 diabetes 12 y", v: { age: 45, sex: "F", dm: "t2", dmYears: 12, alb: true, ldl: 110, p10: 6, lpa: 20 } },
+  { name: "38 M, LDL-C 205, HeFH", v: { age: 38, sex: "M", ldl: 205, nonhdl: 230, hefh: true } },
+  { name: "52 M intermediate, CAC 0", v: { age: 52, sex: "M", ldl: 140, p10: 6, cac: 0, lpa: 30 } },
+  { name: "44 M, HIV on ART", v: { age: 44, sex: "M", hiv: true, ldl: 110, p10: 2.5, p30: 9 } },
+  { name: "34 F, low 10-y risk, LDL-C 165", v: { age: 34, sex: "F", ldl: 165, p10: 0.8, p30: 12 } },
+  { name: "67 F, CAC 420", v: { age: 67, sex: "F", ldl: 130, p10: 8, cac: 420, lpa: 50 } },
+];
+function read() {
+  const p = {};
+  NUMS.forEach((k) => { const s = $(k).value.trim(); p[k] = s === "" ? null : Number(s); if (Number.isNaN(p[k])) p[k] = null; });
+  SELS.forEach((k) => (p[k] = $(k).value));
+  CKS.forEach((k) => (p[k] = $(k).checked));
+  return p;
+}
+function setAll(v) {
+  NUMS.forEach((k) => ($(k).value = v[k] ?? ""));
+  SELS.forEach((k) => ($(k).selectedIndex = 0));
+  CKS.forEach((k) => ($(k).checked = false));
+  Object.entries(v).forEach(([k, x]) => { if (SELS.includes(k)) $(k).value = x; if (CKS.includes(k)) $(k).checked = !!x; });
+}
+const corCls = (c) => { const s = String(c); return s.startsWith("1") ? "c1" : s.startsWith("2a") ? "c2a" : s.startsWith("2b") ? "c2b" : s.startsWith("3") ? "c3" : "cg"; };
+const corTxt = (c) => (c === "read" ? "Note" : c === "judgment" ? "Judgment" : /^[123]/.test(String(c)) ? "COR " + c : String(c));
+const LVLC = ["var(--c3)", "var(--cg)", "var(--c2b)", "#a8870a", "var(--c1)"];
+function item(f) { return `<li><span class="cor ${corCls(f.cor)}">${esc(corTxt(f.cor))}</span><span>${esc(f.txt)}</span><small>${esc(f.sec)}</small></li>`; }
+function ruler(p10) {
+  const max = 20, x = Math.min(p10, max) / max * 100;
+  const seg = [[0, 3, "#8fbf9f"], [3, 5, "var(--c2a)"], [5, 10, "var(--c2b)"], [10, 20, "var(--c3)"]];
+  return `<div class="ruler" aria-label="PREVENT 10-year risk ${esc(p10)}%"><div class="bar">${seg.map((s) => `<i style="width:${(s[1] - s[0]) / max * 100}%;background:${s[2]}"></i>`).join("")}</div>
+  <div class="mk"><b style="left:${Math.max(6, Math.min(94, x))}%">${esc(p10)}%</b></div>
+  <div class="lb">${seg.map((s, i) => `<span style="width:${(s[1] - s[0]) / max * 100}%">${["Low", "Border.", "Intermediate", "High (≥10%)"][i]}</span>`).join("")}</div></div>`;
+}
+function statusInfo(p, R) {
+  if (!R.status) return null;
+  const s = R.status, G = R.goal, bits = [];
+  bits.push(`LDL-C ${p.curLdl} ${s.ldlOk ? "is below" : "is not below"} ${G.ldl}`);
+  if (p.curNh != null && G.nh) bits.push(`non-HDL-C ${p.curNh} ${s.nhOk ? "is below" : "is not below"} ${G.nh}`);
+  if (s.red !== null) bits.push(`${s.red}% reduction from baseline${G.pct ? (s.pctOk ? " meets" : " is short of") + ` ${G.pct === 50 ? "≥50%" : "≥30%"}` : ""}`);
+  if (s.apobOk !== undefined) bits.push(`apoB ${p.curApob} ${s.apobOk ? "is below" : "is not below"} ${G.apob}`);
+  let text = bits.join("; ") + ".";
+  if (!s.ldlOk && p.curLdl > 0) text += ` Reaching <${G.ldl} needs about ${Math.max(1, Math.ceil((1 - G.ldl / p.curLdl) * 100))}% more reduction from the current LDL-C (ezetimibe adds about 20%, a PCSK9 mAb about 50%).`;
+  return { ok: s.ok && s.apobOk !== false, text };
+}
+// Typical average reductions, cumulative from untreated LDL-C (not guideline figures)
+const STEPS = [["Moderate-intensity statin", 0.70, "30-49%; 30% shown"], ["High-intensity statin", 0.50, "≥50%"], ["+ ezetimibe", 0.40, "about 20% more"], ["+ PCSK9 mAb", 0.20, "about 50% more"]];
+function plan(p, R) {
+  const G = R.goal, b = p.ldl;
+  if (!G.ldl || !R.int || !(b > 0)) return "";
+  if (b < G.ldl) return `<p class="hint">Untreated LDL-C ${esc(b)} is already under the goal of ${G.ldl}; the percentage-reduction goal still applies.</p>`;
+  let hit = false;
+  const gx = G.ldl / b * 100;
+  const rows = STEPS.slice(R.int >= 3 ? 1 : 0).map(([n, f, d]) => {
+    const v = Math.round(b * f), ok = v < G.ldl, first = ok && !hit;
+    if (ok) hit = true;
+    return `<div class="r${ok ? " hit" : ""}"><span>${n}${first ? " <em>reaches goal</em>" : ""}<small>${d}</small></span><div class="t"><i style="width:${f * 100}%"></i><s style="left:${gx}%"></s></div><b>${v}</b></div>`;
+  }).join("");
+  return `<h3>Path to goal, rough projection</h3><div class="plan" aria-label="Projected LDL-C by treatment step">${rows}</div><p class="hint">From untreated LDL-C ${esc(b)}; the black line marks the goal &lt;${G.ldl}. Typical average reductions, not guideline figures. Response varies: recheck 4-12 weeks after each change.${hit ? "" : " Even all steps may fall short: consider adherence, secondary causes and referral to a lipid specialist."}</p>`;
+}
+function noteText(p, R) {
+  const L = ["Lipid therapy, 2026 ACC/AHA dyslipidemia guideline"], G = R.goal;
+  const pt = [p.age != null && p.age + " y", p.sex === "F" ? "female" : "male"].filter(Boolean).join(" ");
+  L.push("Patient: " + pt + (R.branch ? "; " + R.branch.toLowerCase() : "") + (R.branch === "Secondary prevention" ? (R.vhr ? ", very high risk" : ", not very high risk") : "") + (p.p10 != null && R.branch === "Primary prevention" ? `; PREVENT 10-y ${p.p10}%${R.cat ? " (" + R.cat + ")" : ""}` : "") + (p.p30 != null && R.branch === "Primary prevention" ? `, 30-y ${p.p30}%` : ""));
+  const labs = [p.ldl != null && "LDL-C " + p.ldl, p.nonhdl != null && "non-HDL-C " + p.nonhdl, p.tg != null && "TG " + p.tg, p.apob != null && "apoB " + p.apob, p.lpa != null && "Lp(a) " + p.lpa + (p.lpaU === "mgdl" ? " mg/dL" : " nmol/L"), p.cac != null && "CAC " + p.cac].filter(Boolean);
+  if (labs.length) L.push("Untreated: " + labs.join(", "));
+  L.push("Assessment: " + R.verdict + (R.int ? "; " + INT[R.int] + " statin" : ""));
+  const g = [G.ldl && "LDL-C <" + G.ldl, G.nh && "non-HDL-C <" + G.nh, G.pct && (G.pct === 50 ? "≥50% reduction" : "30-49% reduction"), G.apob && "apoB <" + G.apob + " (optional)"].filter(Boolean);
+  if (g.length) L.push("Goals (mg/dL): " + g.join(", "));
+  const S = statusInfo(p, R);
+  if (S) L.push("On therapy: " + (S.ok ? "at goal. " : "not at goal. ") + S.text);
+  if (R.enh && R.enh.length && !p.ascvd) L.push("Risk enhancers: " + R.enh.join("; "));
+  const sec = (t, a) => { if (a.length) { L.push("", t + ":"); a.forEach((f) => L.push(`- [${corTxt(f.cor)}] ${f.txt} (${f.sec})`)); } };
+  sec("Rules applied", R.fired); sec("Optional stricter goal", R.opt); sec("Also consider", R.notes); sec("Tests", R.tests);
+  L.push("", "Decision support only; confirm with clinical judgment and a benefit-risk discussion.");
+  return L.join("\n");
+}
+function render() {
+  const p = read();
+  $("vhrBox").hidden = !p.ascvd;
+  $("dmBox").hidden = p.dm === "none";
+  const R = evaluate(p);
+  const col = R.scope ? "var(--cg)" : LVLC[R.level] || "var(--cg)";
+  $("rHd").style.background = col; $("mbar").style.background = col;
+  $("rBranch").textContent = R.scope ? "Out of scope" : (R.branch || "") + (R.cat && R.branch === "Primary prevention" ? ` · ${R.cat} 10-y risk` : "") + (R.branch === "Secondary prevention" ? (R.vhr ? " · very high risk" : " · not very high risk") : "");
+  $("rVerdict").textContent = R.verdict;
+  $("rInt").textContent = R.int ? `Intensity: ${INT[R.int]} statin` : "";
+  $("mVerdict").textContent = R.verdict;
+  $("mGoal").textContent = R.goal.ldl ? `· LDL-C <${R.goal.ldl}` : "";
+  let h = "";
+  if (R.scope) h += `<p>${esc(R.scope)}</p>`;
+  R.need.forEach((n) => (h += `<div class="need">${esc(n)}</div>`));
+  const G = R.goal;
+  if (G.ldl || G.pct) {
+    h += `<div class="goals">${G.ldl ? `<div class="gt"><span>LDL-C goal</span><b>&lt;${G.ldl}</b></div>` : ""}${G.nh ? `<div class="gt"><span>Non-HDL-C goal</span><b>&lt;${G.nh}</b></div>` : ""}${G.pct ? `<div class="gt"><span>LDL-C reduction</span><b>${G.pct === 50 ? "≥50%" : "30-49%"}</b></div>` : ""}${G.apob ? `<div class="gt opt"><span>ApoB, optional</span><b>&lt;${G.apob}</b></div>` : ""}</div>`;
+  }
+  const S = statusInfo(p, R);
+  if (S) h += `<div class="st ${S.ok ? "ok" : "no"}"><b>${S.ok ? "At goal." : "Not at goal."}</b> ${esc(S.text)}${S.ok ? "" : " Check adherence, raise statin intensity, then add a nonstatin as the pathway allows."}</div>`;
+  else h += plan(p, R);
+  if (p.p10 != null && R.branch === "Primary prevention" && p.age >= 30 && p.age <= 79) h += ruler(p.p10);
+  if (R.fired.length) h += `<h3>Why: rules that applied</h3><ul class="why">${R.fired.map(item).join("")}</ul>`;
+  if (R.opt.length) h += `<h3>Optional stricter goal</h3><ul class="why">${R.opt.map(item).join("")}</ul>`;
+  if (R.notes.length) h += `<h3>Also consider</h3><ul class="why">${R.notes.map(item).join("")}</ul>`;
+  if (R.tests.length) h += `<h3>Tests to order</h3><ul class="why">${R.tests.map(item).join("")}</ul>`;
+  if (R.enh && R.enh.length && !p.ascvd) h += `<p class="hint">Risk enhancers counted: ${esc(R.enh.join("; "))}.</p>`;
+  if (R.fired.length) h += `<div class="acts"><button type="button" class="chip" id="copyNote">Copy summary as text</button><span class="hint" id="copyMsg" role="status" style="margin:0"></span></div><textarea id="copyBox" readonly hidden rows="9" aria-label="Summary text"></textarea>`;
+  h += `<p class="disc">Decision support from the 2026 ACC/AHA guideline, not a substitute for clinical judgment and a benefit-risk discussion with the patient.</p>`;
+  $("rBd").innerHTML = h;
+  last = { p, R };
+}
+let last = null;
+$("result").addEventListener("click", async (ev) => {
+  if (!ev.target.closest("#copyNote") || !last) return;
+  const t = noteText(last.p, last.R);
+  try { await navigator.clipboard.writeText(t); $("copyMsg").textContent = "Copied."; }
+  catch (e) { const x = $("copyBox"); x.hidden = false; x.value = t; x.focus(); x.select(); $("copyMsg").textContent = "Copying is blocked here; the text is selected below."; }
+});
+$("presets").innerHTML = '<span class="hint" style="align-self:center;margin:0">Examples:</span>' + EXAMPLES.map((e, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="false">${esc(e.name)}</button>`).join("");
+$("presets").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button[data-i]"); if (!b) return;
+  setAll(EXAMPLES[+b.dataset.i].v);
+  document.querySelectorAll("#presets .chip").forEach((c) => c.setAttribute("aria-pressed", c === b ? "true" : "false"));
+  render();
+});
+$("f").addEventListener("input", () => { document.querySelectorAll("#presets .chip").forEach((c) => c.setAttribute("aria-pressed", "false")); render(); });
+$("f").addEventListener("change", render);
+$("f").addEventListener("submit", (e) => e.preventDefault());
+$("clear").addEventListener("click", () => { setAll({}); document.querySelectorAll("#presets .chip").forEach((c) => c.setAttribute("aria-pressed", "false")); render(); });
+setAll(EXAMPLES[0].v);
+document.querySelector('#presets .chip[data-i="0"]').setAttribute("aria-pressed", "true");
+render();
+}
+</script>
+</body>
+</html>
