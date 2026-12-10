@@ -65,6 +65,9 @@ input:focus-visible,select:focus-visible,.chip:focus-visible,button:focus-visibl
 .cks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px 14px;margin-bottom:10px}
 label.ck{display:flex;gap:9px;align-items:flex-start;font-size:15px;padding:7px 0;cursor:pointer}
 label.ck input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--ink)}
+.tag{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:var(--goldpale);border:1px solid var(--gold);padding:1px 5px;margin-left:6px;white-space:nowrap;vertical-align:1px}
+.why3{border:1px solid var(--line);border-left:3px solid var(--gold);background:var(--bg);padding:14px 16px;margin-top:10px;font-size:15px}
+.why3 h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 6px}.why3 p:last-child{margin:0}
 .sub{border-left:2px solid var(--gold);padding:4px 0 2px 12px;margin:0 0 10px}
 .sub[hidden],[hidden]{display:none!important}
 .hint{font-size:13px;color:var(--mute);margin:0 0 8px}
@@ -222,7 +225,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 <label class="f"><span><b>LDL-C</b> untreated</span><input type="number" id="ldl" inputmode="decimal"></label>
 <label class="f"><span><b>Non-HDL-C</b> untreated</span><input type="number" id="nonhdl" inputmode="decimal"></label>
 <label class="f"><span><b>Triglycerides</b></span><input type="number" id="tg" inputmode="decimal"></label>
-<label class="f"><span><b>Lp(a)</b></span><input type="number" id="lpa" inputmode="decimal"></label>
+<label class="f"><span><b>Lp(a)</b><em class="tag">Strongest evidence</em></span><input type="number" id="lpa" inputmode="decimal"></label>
 <label class="f"><span><b>Lp(a) unit</b></span><select id="lpaU"><option value="nmol">nmol/L</option><option value="mgdl">mg/dL</option></select></label>
 <label class="f"><span><b>ApoB</b> untreated</span><input type="number" id="apob" inputmode="decimal"></label>
 <label class="f"><span><b>hsCRP</b></span><select id="crp"><option value="nm">Not measured</option><option value="lt2">Under 2 mg/L</option><option value="once">≥2 mg/L once</option><option value="twice">≥2 mg/L on 2 occasions</option></select></label>
@@ -260,9 +263,9 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 <div class="cks"><label class="ck"><input type="checkbox" id="cac75"> CAC ≥75th percentile for age, sex and race</label></div>
 </fieldset>
 <fieldset><legend>Risk enhancers (Table 13)</legend>
-<p class="hint">Lp(a) ≥125 nmol/L (≥50 mg/dL), hsCRP ≥2 twice, persistent TG and LDL-C 160-189 are counted from the lab fields.</p>
+<p class="hint">Lp(a) ≥125 nmol/L (≥50 mg/dL), hsCRP ≥2 twice, persistent TG and LDL-C 160-189 are counted from the lab fields. Family history of premature ASCVD and elevated Lp(a) carry the strongest evidence so far.</p>
 <div class="cks">
-<label class="ck"><input type="checkbox" id="fhx"> Premature ASCVD in a parent or sibling (men <55, women <65)</label>
+<label class="ck"><input type="checkbox" id="fhx"> <span>Premature ASCVD in a parent or sibling (men &lt;55, women &lt;65)<em class="tag">Strongest evidence</em></span></label>
 <label class="ck"><input type="checkbox" id="ancestry"> Higher-risk ancestry (e.g., South Asian, Filipino)</label>
 <label class="ck"><input type="checkbox" id="inflam"> Chronic inflammatory disease (lupus, RA, psoriasis, HIV)</label>
 <label class="ck"><input type="checkbox" id="ckm"> CKM syndrome</label>
@@ -294,11 +297,14 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 <div><span class="cor c3">3</span><span>Untreated LDL-C &lt;70 and non-HDL-C &lt;100 with no other risk factors: no benefit from starting LLT. (4.2.3.7 rec 12)</span></div></div></div>
 </div>
 <div class="cols4" aria-label="PREVENT 10-year risk categories">
-<div class="col lo"><h3>Low</h3><div class="pc">&lt;3%</div><p><span class="cor c1">1</span> Lifestyle counseling.</p><p><span class="cor c2a">2a</span> Moderate statin if LDL-C 160-189 or 30-y risk ≥10% (age 30-59). Goal &lt;100.</p><p><span class="cor cg">Text</span> Risk enhancers (eg, strong family history, very high Lp(a)): LLT may be reasonable to consider after a benefit-risk discussion.</p></div>
+<div class="col lo"><h3>Low</h3><div class="pc">&lt;3%</div><p><span class="cor c1">1</span> Lifestyle counseling.</p><p><span class="cor c2a">2a</span> Moderate statin if LDL-C 160-189 or 30-y risk ≥10% (age 30-59). Goal &lt;100.</p><p><span class="cor cg">Text</span> Risk enhancers, above all family history and Lp(a), the strongest evidence so far: LLT may be reasonable to consider after a benefit-risk discussion (<a href="#why3">why 3%</a>).</p></div>
 <div class="col bo"><h3>Borderline</h3><div class="pc">3 to &lt;5%</div><p><span class="cor c2a">2a</span> Weigh risk enhancers. If starting: moderate statin, 30-49%, LDL-C &lt;100.</p><p><span class="cor c2a">2a</span> hsCRP ≥2 mg/L twice: high-intensity.</p></div>
 <div class="col in"><h3>Intermediate</h3><div class="pc">5 to &lt;10%</div><p><span class="cor c1">1</span> At least moderate statin, 30-49%; high-intensity toward the upper end.</p><p><span class="cor c2a">2a</span> Goal LDL-C &lt;100, non-HDL-C &lt;130.</p></div>
 <div class="col hi"><h3>High</h3><div class="pc">≥10%</div><p><span class="cor c1">1</span> High-intensity statin, ≥50%.</p><p><span class="cor c2a">2a</span> Goal LDL-C &lt;70, non-HDL-C &lt;100; add ezetimibe. <span class="cor c2b">2b</span> PCSK9 mAb or bempedoic acid.</p></div>
 </div>
+<div class="why3" id="why3"><h3>Why the line is at 3%</h3>
+<p>Below about 3% 10-year risk, a statin's expected benefit is about the size of its main harm. Lowering LDL-C by 1 mmol/L (about 39 mg/dL) cuts major vascular events by about 22% (<a href="https://doi.org/10.1016/S0140-6736(10)61350-5">CTT, <i>Lancet</i> 2010</a>), so at 3% risk a statin prevents roughly 1 event per 150 people treated for 10 years. Statins add about 1 new diabetes diagnosis per 255 people treated for 4 years (<a href="https://doi.org/10.1016/S0140-6736(09)61965-6">Sattar, <i>Lancet</i> 2010</a>), mostly in people already near the threshold, such as those with prediabetes (<a href="https://doi.org/10.1016/S0140-6736(12)61190-8">JUPITER, Ridker, <i>Lancet</i> 2012</a>).</p>
+<p>Above 3% the benefit clearly pulls ahead; below it the two are close, so the decision turns on risk enhancers and what the patient prefers. This is the tool's explanation of the threshold, worked from these trials, not wording from the guideline.</p></div>
 <div class="cpr"><div><b>Calculate</b>PREVENT-ASCVD 10-y risk (30-y for ages 30-59). Replaces the Pooled Cohort Equations. (4.2.3.2)</div><div><b>Personalize</b>Risk enhancers (Table 13) and reproductive markers (Table 14), mostly for borderline risk. (4.2.3.3-4.2.3.4)</div><div><b>Reclassify</b>CAC if still unsure at intermediate or select borderline risk: 0 may defer and repeat in 3-7 y (2a); &gt;0 start LLT (COR 1). (4.2.3.6)</div></div>
 <p class="hint" style="margin-top:12px">Outside ages 30-79: age 18-29 gets lifestyle advice, with early statin a judgment call for LDL-C ≥160 or strong family history (4.2.8.2). Over 75: decide on function and life expectancy; moderate statin may be reasonable with life expectancy ≥2.5 y (2b, 4.2.8.3).</p>
 </div></section>
@@ -346,7 +352,8 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 <div class="scroll"><table><thead><tr><th>Lp(a)</th><th>Risk vs median</th></tr></thead><tbody><tr><td>&lt;75 nmol/L</td><td>Reference</td></tr><tr><td>75-124 nmol/L</td><td>1.2-fold</td></tr><tr><td>125 nmol/L (50 mg/dL)</td><td>1.4-fold</td></tr><tr><td>250 nmol/L (100 mg/dL)</td><td>2-fold</td></tr><tr><td>350 nmol/L</td><td>3-fold</td></tr><tr><td>430 nmol/L</td><td>4-fold</td></tr></tbody></table></div>
 </div>
 <div><h3>Risk enhancers (Table 13)</h3><ul>
-<li>Premature ASCVD in a parent or sibling (men &lt;55, women &lt;65)</li><li>Higher-risk ancestry (e.g., South Asian, Filipino)</li><li>High polygenic risk, if measured</li><li>Chronic inflammatory disease (lupus, RA, psoriasis, inflammatory arthritis)</li><li>Lp(a) ≥125 nmol/L or ≥50 mg/dL</li><li>hsCRP ≥2 mg/L on more than 1 occasion</li><li>TG persistently ≥175 nonfasting or ≥150 fasting</li><li>CKM syndrome</li><li>LDL-C persistently 160-189, non-HDL-C 190-219, or apoB ≥120</li><li>Reproductive markers: menopause before 45, preeclampsia, gestational diabetes or hypertension, preterm delivery</li></ul>
+<li><b>Premature ASCVD in a parent or sibling</b> (men &lt;55, women &lt;65)<em class="tag">Strongest evidence</em></li><li><b>Lp(a) ≥125 nmol/L or ≥50 mg/dL</b><em class="tag">Strongest evidence</em></li><li>Higher-risk ancestry (e.g., South Asian, Filipino)</li><li>High polygenic risk, if measured</li><li>Chronic inflammatory disease (lupus, RA, psoriasis, inflammatory arthritis)</li><li>hsCRP ≥2 mg/L on more than 1 occasion</li><li>TG persistently ≥175 nonfasting or ≥150 fasting</li><li>CKM syndrome</li><li>LDL-C persistently 160-189, non-HDL-C 190-219, or apoB ≥120</li><li>Reproductive markers: menopause before 45, preeclampsia, gestational diabetes or hypertension, preterm delivery</li></ul>
+<p class="hint">Family history and Lp(a) carry the strongest evidence so far, and the guideline names them as examples of enhancers that can make LLT reasonable to consider even at low (&lt;3%) risk.</p>
 <h3 style="margin-top:20px">Diabetes-specific enhancers (Table 17)</h3><ul><li>Type 2 for ≥10 y, or type 1 for ≥20 y</li><li>Albuminuria ≥30 µg/mg creatinine</li><li>eGFR &lt;60</li><li>Retinopathy</li><li>Neuropathy</li><li>ABI &lt;0.9</li></ul>
 <h3 style="margin-top:20px">Adding nonstatins</h3><p>Ezetimibe first in most primary prevention. PCSK9 mAb (evolocumab, alirocumab) or bempedoic acid next; inclisiran is a second-line PCSK9 option while outcome trials are pending. In ASCVD at very high risk, ezetimibe and/or PCSK9 mAb are COR 1.</p></div>
 </div></div></section>
@@ -540,8 +547,8 @@ function evaluate(p) {
           if (ldl >= 160 || (age <= 59 && has(p30) && p30 >= 10))
             r = add({ lvl: 3, cor: "2a", int: 1, ldl: 100, nh: 130, pct: 30, sec: "4.2.3.7 rec 3; Fig 6", txt: `Low 10-y risk (${p10}%) but ${ldl >= 160 ? "LDL-C 160-189" : "30-y risk ≥10%"}: moderate-intensity statin is reasonable to reduce cumulative exposure.` });
           else if (enh.length) {
-            const named = [p.fhx && "strong family history of premature ASCVD", lpaVeryHi && "very high Lp(a)"].filter(Boolean);
-            r = add({ lvl: 2, cor: "text", int: 1, ldl: 100, nh: 130, pct: 30, sec: "4.2.3.3 text; Table 13", txt: `Low 10-y risk (${p10}%) with risk enhancer${enh.length > 1 ? "s" : ""} (${enh.join("; ")}): LLT may be reasonable to consider${named.length ? `, especially with ${named.join(" and ")} (${named.length > 1 ? "both examples" : "an example"} the guideline gives)` : ""}. Discuss benefit and risk with the patient; if starting, moderate-intensity statin for 30-49% reduction and LDL-C <100. Health behavior counseling either way (COR 1).` });
+            const named = [p.fhx && "a family history of premature ASCVD", lpaHi && (lpaVeryHi ? "very high Lp(a)" : "elevated Lp(a)")].filter(Boolean);
+            r = add({ lvl: 2, cor: "text", int: 1, ldl: 100, nh: 130, pct: 30, sec: "4.2.3.3 text; Table 13", txt: `Low 10-y risk (${p10}%) with risk enhancer${enh.length > 1 ? "s" : ""} (${enh.join("; ")}): LLT may be reasonable to consider${named.length ? `, especially with ${named.join(" and ")}: of the enhancers, family history and Lp(a) carry the strongest evidence so far, and the guideline names them as examples` : `. ${enh.length > 1 ? "These enhancers have" : "This enhancer has"} less evidence behind ${enh.length > 1 ? "them" : "it"} than family history or Lp(a), so weigh ${enh.length > 1 ? "them" : "it"} accordingly`}. Discuss benefit and risk with the patient; if starting, moderate-intensity statin for 30-49% reduction and LDL-C <100. Health behavior counseling either way (COR 1).` });
           } else {
             r = add({ lvl: 1, cor: "1", sec: "4.2.3.7 rec 2; Fig 6", txt: `Low 10-y risk (${p10}%)${age <= 59 && !has(p30) ? "; enter the 30-y risk to check the 30-y branch" : ""}: health behavior counseling.` });
           }
@@ -553,6 +560,10 @@ function evaluate(p) {
           r = add({ lvl: 4, cor: "1", int: 2, ldl: 100, nh: 130, pct: 30, sec: "4.2.3.7 recs 5-6; Fig 6", txt: `Intermediate risk (${p10}%): at least moderate-intensity statin for 30-49% reduction; high-intensity is beneficial toward the upper end of the range. Goal LDL-C <100 (2a).` });
         } else {
           r = add({ lvl: 4, cor: "1", int: 3, ldl: 70, nh: 100, apob: 70, pct: 50, sec: "4.2.3.7 recs 7-10; Fig 6", txt: `High risk (${p10}%): high-intensity statin for ≥50% reduction. Goal LDL-C <70 (2a); add ezetimibe if not at goal (2a), then PCSK9 mAb or bempedoic acid (2b).` });
+        }
+        if ((cat === "low" || cat === "borderline") && p.dm === "none" && r.lvl >= 2) {
+          const d = Math.round(ldl * 0.3), rrr = 1 - 0.78 ** (d / 38.67), nnt = Math.round(1 / (p10 / 100 * rrr) / 10) * 10;
+          R.notes.push({ cor: "read", txt: `Rough numbers for the benefit-risk talk: at ${p10}% 10-year risk, a moderate-intensity statin lowering LDL-C about 30% (${d} mg/dL) would prevent about 1 ASCVD event per ${nnt} people treated for 10 years. Statins add about 1 diabetes diagnosis per 255 people treated for 4 years, mostly in people with prediabetes. See "Why the line is at 3%" in the algorithm.`, sec: "CTT 2010; Sattar 2010; Ridker 2012" });
         }
         if ((cat === "intermediate" || cat === "high") && enh.length) R.notes.push({ cor: "text", txt: `Risk enhancer${enh.length > 1 ? "s" : ""} present (${enh.join("; ")}): useful in the benefit-risk discussion if the patient has concerns about starting LLT.`, sec: "4.2.3.3 text" });
         if (cat === "borderline" || cat === "intermediate") {
