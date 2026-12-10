@@ -294,7 +294,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 <div><span class="cor c3">3</span><span>Untreated LDL-C &lt;70 and non-HDL-C &lt;100 with no other risk factors: no benefit from starting LLT. (4.2.3.7 rec 12)</span></div></div></div>
 </div>
 <div class="cols4" aria-label="PREVENT 10-year risk categories">
-<div class="col lo"><h3>Low</h3><div class="pc">&lt;3%</div><p><span class="cor c1">1</span> Lifestyle counseling.</p><p><span class="cor c2a">2a</span> Moderate statin if LDL-C 160-189 or 30-y risk ≥10% (age 30-59). Goal &lt;100.</p></div>
+<div class="col lo"><h3>Low</h3><div class="pc">&lt;3%</div><p><span class="cor c1">1</span> Lifestyle counseling.</p><p><span class="cor c2a">2a</span> Moderate statin if LDL-C 160-189 or 30-y risk ≥10% (age 30-59). Goal &lt;100.</p><p><span class="cor cg">Text</span> Risk enhancers (eg, strong family history, very high Lp(a)): LLT may be reasonable to consider after a benefit-risk discussion.</p></div>
 <div class="col bo"><h3>Borderline</h3><div class="pc">3 to &lt;5%</div><p><span class="cor c2a">2a</span> Weigh risk enhancers. If starting: moderate statin, 30-49%, LDL-C &lt;100.</p><p><span class="cor c2a">2a</span> hsCRP ≥2 mg/L twice: high-intensity.</p></div>
 <div class="col in"><h3>Intermediate</h3><div class="pc">5 to &lt;10%</div><p><span class="cor c1">1</span> At least moderate statin, 30-49%; high-intensity toward the upper end.</p><p><span class="cor c2a">2a</span> Goal LDL-C &lt;100, non-HDL-C &lt;130.</p></div>
 <div class="col hi"><h3>High</h3><div class="pc">≥10%</div><p><span class="cor c1">1</span> High-intensity statin, ≥50%.</p><p><span class="cor c2a">2a</span> Goal LDL-C &lt;70, non-HDL-C &lt;100; add ezetimibe. <span class="cor c2b">2b</span> PCSK9 mAb or bempedoic acid.</p></div>
@@ -364,6 +364,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 <div class="lab"><ul>
 <li><b>HIV, and CKD 3-4 without ASCVD,</b> have no goal of their own. The tool uses the Figure 1 primary prevention row: &lt;70 if PREVENT ≥10%, otherwise &lt;100.</li>
 <li><b>Multiple risk factors</b> in diabetes isn't defined. The tool counts hypertension, smoking, family history, CKD and "another risk factor"; two or more is multiple. One or more counts as "additional risk factors" for LDL-C ≥190.</li>
+<li><b>Risk enhancers at low risk</b> (&lt;3%) come from the text of 4.2.3.3, not a numbered recommendation, so they show as "Text" and lead to "consider after a benefit-risk talk", not a statin recommendation. Very high Lp(a) is taken as ≥250 nmol/L (≥100 mg/dL), the 2-fold level in Table 4.</li>
 <li><b>HeFH with LDL-C under 190</b> uses the Figure 1 FH row (goal &lt;70).</li>
 </ul></div>
 <div class="lab"><ul>
@@ -401,6 +402,7 @@ function evaluate(p) {
   if ((has(p.p10) && (p.p10 < 0 || p.p10 > 100)) || (has(p.p30) && (p.p30 < 0 || p.p30 > 100))) R.need.push("PREVENT risk should be a percentage from 0 to 100.");
   if (has(p.egfrUsed) && p.egfrUsed < 60 && p.ckd === "none") R.need.push(`eGFR ${p.egfrUsed} is under 60: if it has lasted 3 months or more, set CKD to stage 3-4.`);
   const lpaHi = has(p.lpa) && p.lpa >= (p.lpaU === "mgdl" ? 50 : 125);
+  const lpaVeryHi = has(p.lpa) && p.lpa >= (p.lpaU === "mgdl" ? 100 : 250);
   const lpaTxt = has(p.lpa) ? "Lp(a) " + p.lpa + (p.lpaU === "mgdl" ? " mg/dL" : " nmol/L") : "";
   if (has(p.lpa) && p.lpaU === "mgdl") R.notes.push({ cor: "read", txt: "Lp(a) entered in mg/dL: the tool uses ≥50 mg/dL as the enhancer cut point. Conversion to nmol/L depends on the assay; nmol/L from an isoform-insensitive assay is preferred.", sec: "3.4; Table 4" });
   // Risk enhancers (Table 13)
@@ -537,7 +539,10 @@ function evaluate(p) {
         if (cat === "low") {
           if (ldl >= 160 || (age <= 59 && has(p30) && p30 >= 10))
             r = add({ lvl: 3, cor: "2a", int: 1, ldl: 100, nh: 130, pct: 30, sec: "4.2.3.7 rec 3; Fig 6", txt: `Low 10-y risk (${p10}%) but ${ldl >= 160 ? "LDL-C 160-189" : "30-y risk ≥10%"}: moderate-intensity statin is reasonable to reduce cumulative exposure.` });
-          else {
+          else if (enh.length) {
+            const named = [p.fhx && "strong family history of premature ASCVD", lpaVeryHi && "very high Lp(a)"].filter(Boolean);
+            r = add({ lvl: 2, cor: "text", int: 1, ldl: 100, nh: 130, pct: 30, sec: "4.2.3.3 text; Table 13", txt: `Low 10-y risk (${p10}%) with risk enhancer${enh.length > 1 ? "s" : ""} (${enh.join("; ")}): LLT may be reasonable to consider${named.length ? `, especially with ${named.join(" and ")} (${named.length > 1 ? "both examples" : "an example"} the guideline gives)` : ""}. Discuss benefit and risk with the patient; if starting, moderate-intensity statin for 30-49% reduction and LDL-C <100. Health behavior counseling either way (COR 1).` });
+          } else {
             r = add({ lvl: 1, cor: "1", sec: "4.2.3.7 rec 2; Fig 6", txt: `Low 10-y risk (${p10}%)${age <= 59 && !has(p30) ? "; enter the 30-y risk to check the 30-y branch" : ""}: health behavior counseling.` });
           }
         } else if (cat === "borderline") {
@@ -549,6 +554,7 @@ function evaluate(p) {
         } else {
           r = add({ lvl: 4, cor: "1", int: 3, ldl: 70, nh: 100, apob: 70, pct: 50, sec: "4.2.3.7 recs 7-10; Fig 6", txt: `High risk (${p10}%): high-intensity statin for ≥50% reduction. Goal LDL-C <70 (2a); add ezetimibe if not at goal (2a), then PCSK9 mAb or bempedoic acid (2b).` });
         }
+        if ((cat === "intermediate" || cat === "high") && enh.length) R.notes.push({ cor: "text", txt: `Risk enhancer${enh.length > 1 ? "s" : ""} present (${enh.join("; ")}): useful in the benefit-risk discussion if the patient has concerns about starting LLT.`, sec: "4.2.3.3 text" });
         if (cat === "borderline" || cat === "intermediate") {
           const exc = [ (has(ldl) && ldl >= 190) && "LDL-C ≥190", (p.dm !== "none" && age > 40) && "diabetes over 40", p.smoker && "current smoking", p.fhx && "strong family history of premature ASCVD" ].filter(Boolean);
           if (has(p.cac) && p.cac === 0) {
@@ -685,7 +691,7 @@ function setAll(v) {
   setMode(v.p10 != null ? "own" : "calc");
 }
 const corCls = (c) => { const s = String(c); return s.startsWith("1") ? "c1" : s.startsWith("2a") ? "c2a" : s.startsWith("2b") ? "c2b" : s.startsWith("3") ? "c3" : "cg"; };
-const corTxt = (c) => (c === "read" ? "Note" : c === "judgment" ? "Judgment" : /^[123]/.test(String(c)) ? "COR " + c : String(c));
+const corTxt = (c) => (c === "read" ? "Note" : c === "judgment" ? "Judgment" : c === "text" ? "Text" : /^[123]/.test(String(c)) ? "COR " + c : String(c));
 const LVLC = ["var(--c3)", "#4a5568", "var(--c2b)", "#92600a", "var(--c1)"];
 function item(f) { return `<li><span class="cor ${corCls(f.cor)}">${esc(corTxt(f.cor))}</span><span>${esc(f.txt)}</span><small>${esc(f.sec)}</small></li>`; }
 function ruler(p10) {
